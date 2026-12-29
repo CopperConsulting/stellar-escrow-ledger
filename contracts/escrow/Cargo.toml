@@ -1,0 +1,20 @@
+[package]
+name = "escrow"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+# Test-only oracle signer for delivery-attestation tests; never in the
+# contract build.
+ed25519-dalek = "2"
+
+[features]
+testutils = ["soroban-sdk/testutils"]

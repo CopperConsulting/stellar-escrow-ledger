@@ -1,0 +1,7 @@
+/target
+FINAL-PACKET-DEC29.md
+COMPETITOR-GAPS-DEC28.md
+/.stellar/
+/tools/zk-prover/target
+__pycache__/
+*.pyc

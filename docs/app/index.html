@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Live Soroban escrow explorer: read milestone escrow state from Stellar testnet contract storage, verify proven transactions on Horizon.">
+<title>Live escrow explorer — Stellar Escrow Ledger</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <noscript>
+    <main class="card">
+      <h1>Live escrow explorer</h1>
+      <p>This explorer reads Stellar testnet contract storage in your browser and needs JavaScript.
+      The static <a href="../">judge page</a> carries the same recorded proof and explorer links without it.</p>
+    </main>
+  </noscript>
+  <p class="boot" role="status">Loading live escrow explorer…</p>
+</div>
+<!-- Vendored Vue 3.5.22 production build (MIT, vendor/LICENSE.vue).
+     Pinned local file, sha256 in vendor/VENDOR.md — no CDN, works offline
+     except for the live testnet reads themselves. -->
+<script src="vendor/vue.global.prod.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

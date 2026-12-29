@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketplace Checkout — Stellar Escrow Ledger (local demo)</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0;background:#0b1020;color:#e8ecf8}
+ main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+ .card{background:#151c33;border:1px solid #2a3557;border-radius:14px;padding:18px;margin:14px 0}
+ .warn{background:#3a2b12;border-color:#8a6a2a}
+ button{background:#4f7cff;color:#fff;border:0;border-radius:9px;padding:10px 14px;margin:4px 4px 4px 0;cursor:pointer;font-size:15px}
+ button:disabled{background:#39415e;color:#8b93ad;cursor:not-allowed}
+ button.alt{background:#7a4fff} button.danger{background:#c0392b}
+ .bal{display:flex;gap:12px;flex-wrap:wrap}.bal div{flex:1;min-width:150px;background:#0e1430;border-radius:10px;padding:12px}
+ .bal b{font-size:22px;display:block}
+ code{color:#9fd0ff;word-break:break-all} li{margin:6px 0}
+ .stage{display:inline-block;border:1px solid #2a3557;border-radius:999px;padding:4px 12px;margin:2px}
+ .paid{background:#14532d}.delivered{background:#5b4a12}
+ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2a3557;padding:6px;text-align:left}
+</style></head><body><main>
+<h1>Marketplace checkout with Stellar escrow</h1>
+<div class="card warn"><b>Local demo — honest scope.</b> No real merchant, buyer,
+seller, order, or money: the listing and roles are generic demo personas and
+balances are simulated in your browser, mirroring the Soroban contract in
+<code>contracts/escrow</code>. The same flow is proven on Stellar testnet
+(contract <code>CAAIMBF7JSFEWLYKRAWGWB6ORLNNMD5HHCXZJQEJ2GNNGAAQRXAYJXIB</code>,
+testnet USDC SAC <code>CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA</code> —
+see repo README). Nothing here touches the network.</div>
+
+<div class="card"><h2>🛒 Demo listing: refurbished laptop (illustrative) — 120 USDC</h2>
+<p>Checkout splits payment into delivery milestones, funded up front into
+escrow: <span class="stage" id="s0">Shipped · 36</span>
+<span class="stage" id="s1">Delivered · 48</span>
+<span class="stage" id="s2">Inspected &amp; accepted · 36</span></p>
+<div class="bal">
+ <div>Buyer<b id="bBuyer">120</b>USDC</div>
+ <div>Escrow (locked)<b id="bEscrow">0</b>USDC</div>
+ <div>Seller<b id="bSeller">0</b>USDC</div>
+ <div>Status<b id="bStatus" style="font-size:17px">Cart</b></div>
+</div></div>
+
+<div class="card"><h2>Run the checkout</h2>
+<button id="btnFund">1 · Buyer checks out — create + fund escrow</button>
+<button id="btnShip" disabled>2 · Seller ships (evidence hash)</button>
+<button id="btnRel0" disabled>3 · Release “shipped” 36</button>
+<button id="btnDeliver" disabled>4 · Delivered (evidence hash)</button>
+<button id="btnRel1" disabled>5 · Release “delivered” 48</button>
+<button id="btnInspect" disabled>6 · Buyer inspects — OK, release 36</button>
+<button id="btnDispute" class="danger" disabled>⚖ Buyer disputes instead</button>
+<button id="btnRule" class="alt" disabled>Arbitrator rules 70/30 of locked</button>
+<button id="btnRefund" class="alt" disabled>Seller never ships — refund after deadline</button>
+<button id="btnReset">↺ Reset</button>
+<ol id="log"></ol></div>
+
+<div class="card"><h2>What each click stands in for (contract API)</h2>
+<table><tr><th>Demo step</th><th>Soroban call</th></tr>
+<tr><td>Create + fund USDC escrow</td><td><code>create_milestone_escrow(client, freelancer, arbitrator, usdc_sac, [36,48,36]·10⁷, …)</code></td></tr>
+<tr><td>Ship / deliver / inspect evidence</td><td><code>deliver_milestone(id, i, sha256(evidence))</code></td></tr>
+<tr><td>Release a stage</td><td><code>approve_milestone(id, i)</code> — or <code>claim_milestone</code> after the challenge window, or ZK acceptance-code <code>claim_with_zk_proof</code></td></tr>
+<tr><td>Dispute</td><td><code>dispute(id, caller)</code> locks only the unreleased balance</td></tr>
+<tr><td>Arbitrator split</td><td><code>rule(id, arbitrator, 7000)</code> basis points to seller, dust to buyer</td></tr>
+<tr><td>Never shipped</td><td><code>refund(id)</code> after the refund deadline</td></tr></table>
+<p>Offline CLI twin + tests: <code>python3 demo/marketplace/checkout.py</code> ·
+<code>python3 -m unittest discover -s demo/marketplace -v</code></p></div>
+<script>
+const $=id=>document.getElementById(id);
+let buyer,escrow,seller,stage,delivered,disputed;
+function log(t){const li=document.createElement('li');li.innerHTML=t;$('log').appendChild(li)}
+function draw(status){$('bBuyer').textContent=buyer;$('bEscrow').textContent=escrow;
+ $('bSeller').textContent=seller;$('bStatus').textContent=status}
+function reset(){buyer=120;escrow=0;seller=0;stage=0;delivered=false;disputed=false;
+ $('log').innerHTML='';['s0','s1','s2'].forEach(i=>$(i).className='stage');
+ ['btnShip','btnRel0','btnDeliver','btnRel1','btnInspect','btnDispute','btnRule','btnRefund']
+  .forEach(i=>$(i).disabled=true);$('btnFund').disabled=false;draw('Cart')}
+const amt=[36,48,36];
+function deliver(i,label){delivered=true;$('s'+i).className='stage delivered';
+ log(label+' — <code>deliver_milestone(id,'+i+',sha256(evidence))</code>')}
+function release(i){seller+=amt[i];escrow-=amt[i];delivered=false;stage=i+1;
+ $('s'+i).className='stage paid';
+ log('Released '+amt[i]+' USDC to seller — <code>approve_milestone(id,'+i+')</code>');
+ draw(escrow===0?'Released ✓':'Funded')}
+$('btnFund').onclick=()=>{buyer=0;escrow=120;$('btnFund').disabled=true;
+ $('btnShip').disabled=false;$('btnRefund').disabled=false;
+ log('Escrow created &amp; funded with 120 USDC — <code>create_milestone_escrow(…,[36,48,36]·10⁷,…)</code>');draw('Funded')};
+$('btnShip').onclick=()=>{$('btnShip').disabled=true;$('btnRefund').disabled=true;
+ deliver(0,'Seller shipped, tracking evidence hashed');$('btnRel0').disabled=false;$('btnDispute').disabled=false};
+$('btnRel0').onclick=()=>{$('btnRel0').disabled=true;release(0);$('btnDeliver').disabled=false};
+$('btnDeliver').onclick=()=>{$('btnDeliver').disabled=true;
+ deliver(1,'Parcel delivered, confirmation evidence hashed');$('btnRel1').disabled=false};
+$('btnRel1').onclick=()=>{$('btnRel1').disabled=true;release(1);$('btnInspect').disabled=false};
+$('btnInspect').onclick=()=>{$('btnInspect').disabled=true;$('btnDispute').disabled=true;
+ deliver(2,'Buyer inspected: as described');release(2);
+ log('<b>Order complete.</b> Seller paid 120 USDC in stages; buyer never paid ahead of proof.')};
+$('btnDispute').onclick=()=>{disputed=true;
+ ['btnRel0','btnRel1','btnInspect','btnDeliver','btnDispute'].forEach(i=>$(i).disabled=true);
+ $('btnRule').disabled=false;
+ log('Buyer disputes — <code>dispute(id,buyer)</code> locks the unreleased '+escrow+' USDC; stages already paid are untouched.');draw('Disputed')};
+$('btnRule').onclick=()=>{$('btnRule').disabled=true;const toSeller=+(escrow*0.7).toFixed(7);
+ const toBuyer=+(escrow-toSeller).toFixed(7);seller+=toSeller;buyer+=toBuyer;escrow=0;
+ log('Arbitrator rules 70/30 — <code>rule(id,arbitrator,7000)</code>: seller +'+toSeller+', buyer refunded '+toBuyer+' USDC.');draw('Settled')};
+$('btnRefund').onclick=()=>{$('btnRefund').disabled=true;$('btnShip').disabled=true;
+ buyer+=escrow;log('Refund deadline passed with no shipment — <code>refund(id)</code> returns '+escrow+' USDC to buyer.');escrow=0;draw('Refunded')};
+$('btnReset').onclick=reset;reset();
+</script></main></body></html>

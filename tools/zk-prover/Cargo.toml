@@ -1,0 +1,24 @@
+[package]
+name = "zk-prover"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Off-chain Groth16 prover for the escrow contract's ZK acceptance-code release (BN254, MiMC-7 preimage circuit). Host-only tool; never part of the contract wasm."
+
+# Standalone workspace: keeps the contract workspace's Cargo.lock and
+# `cargo test` untouched. Build with:
+#   cargo run --manifest-path tools/zk-prover/Cargo.toml -- <cmd>
+[workspace]
+
+[dependencies]
+ark-bn254 = "0.5"
+ark-ec = "0.5"
+ark-ff = "0.5"
+ark-groth16 = "0.5"
+ark-r1cs-std = "0.5"
+ark-relations = "0.5"
+ark-serialize = "0.5"
+ark-snark = "0.5"
+ark-std = "0.5"
+rand = "0.8"
+sha2 = "0.10"

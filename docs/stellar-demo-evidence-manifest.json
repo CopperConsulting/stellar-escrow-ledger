@@ -1,0 +1,32 @@
+{
+  "label": "demo.mp4",
+  "sha256": "ff733dfcdc06f339c6cfd22a48f10d73099a252f036c247529da28edcfe937e7",
+  "cid": "bafkreih7om67zxag6m44nt6sfjepcdltbgncklydnqshkko2fdw472jx44",
+  "bytes": 727821,
+  "gateways": [
+    "https://ipfs.io/ipfs/bafkreih7om67zxag6m44nt6sfjepcdltbgncklydnqshkko2fdw472jx44",
+    "https://dweb.link/ipfs/bafkreih7om67zxag6m44nt6sfjepcdltbgncklydnqshkko2fdw472jx44",
+    "https://gateway.pinata.cloud/ipfs/bafkreih7om67zxag6m44nt6sfjepcdltbgncklydnqshkko2fdw472jx44"
+  ],
+  "contract_arg": "deliver_milestone(id, n, 0xff733dfcdc06f339c6cfd22a48f10d73099a252f036c247529da28edcfe937e7)",
+  "pin_status": "GATEWAY-VERIFIED 2026-12-29 ~22:47+22:53 UTC via gateway.pinata.cloud (HTTP 200, 727821 bytes, sha256 exact, twice); ipfs.io/dweb.link 403 from build-VM egress; pin location UNCONFIRMED - lane3 SSH to worker-1 Kubo host denied, pin ls/re-pin on worker-1 still owed",
+  "previous_pinned": {
+    "cid": "bafkreifdknjy2vjfg2rch3ccpyravwxysp5jr4qyzaunyanrotooaxyg6q",
+    "sha256": "a353538d552536a223ec427e220adaf893fa98f218c828dc01b174dce05f06f4",
+    "bytes": 823394,
+    "note": "earlier demo cut pinned on single Kubo node 2026-12-29, gateway retrieval proven then; not the current demo.mp4"
+  },
+  "pinner": "unconfirmed for current cut (gateway-retrievable; worker-1 pin ls owed, SSH denied lane3); earlier cut single Kubo node",
+  "note": "CID/sha256/bytes are for the current demo cut; gateway retrieval proven 2026-12-29, worker-1 pin unconfirmed (SSH denied)",
+  "onchain_binding": {
+    "contract": "CD4LP4METAL7NY2IUVHL24MYLNKBCLBF7F3DW6WMUMFCMXYXEESBPOVB",
+    "escrow_id": 0,
+    "tracking_hash": "ff733dfcdc06f339c6cfd22a48f10d73099a252f036c247529da28edcfe937e7",
+    "note": "tracking_hash = sha256(demo.mp4) = CID digest; evidence digest, not a carrier tracking id",
+    "enable_tx": "58e9a1e3870a5db15f6294ba5920c79755ae903eb3bea016ef498315545a0205",
+    "attest_txs": [
+      "912b2e4757475dbdf50d782749913fb0864caaea9a142a69cdb60e419ac019b4",
+      "e2b2e3089832a2155058c97938375b875cbc49dddc9f772946a6aaa289130054"
+    ]
+  }
+}

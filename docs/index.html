@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stellar Escrow Ledger — Judge Demo</title>
+<meta name="description" content="Buyer-seller delivery escrow on Stellar (Soroban): partial release, dispute lock with arbitrator split, optimistic challenge window, USDC and XLM. Proven live on testnet.">
+<style>
+:root{--bg:#070b16;--panel:#0e1628;--panel2:#121e36;--line:#22345c;--text:#eef3ff;--muted:#a9b8d8;--accent:#5eead4;--accent2:#93c5fd;--warn:#fbbf24;--ok:#34d399;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#16306b 0,transparent 60%),radial-gradient(700px 400px at 0 0,#0b3b3a 0,transparent 55%),var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent2)}a:hover{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+header{padding:56px 0 28px}
+.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:var(--accent);font-weight:700}
+h1{font-size:clamp(36px,6vw,60px);line-height:1.05;margin:10px 0 14px}
+.lede{font-size:clamp(17px,2.4vw,21px);color:var(--muted);max-width:760px;margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.badge{border:1px solid var(--line);background:rgba(18,30,54,.8);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.badge b{color:var(--accent)}
+.livebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin:8px 0 26px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:none}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 5px rgba(52,211,153,.15)}
+#live-status{font-weight:600}#live-detail{color:var(--muted);font-size:14px}
+section{margin:40px 0}h2{font-size:28px;margin:0 0 8px}h3{margin:0 0 6px;font-size:19px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#04211c;font-weight:800;margin-bottom:10px}
+.card p{color:var(--muted);margin:0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 4px;font-weight:700}
+.state{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px}
+.state.end{border-color:var(--accent);color:var(--accent)}.state.refund{border-color:var(--warn);color:var(--warn)}
+.arrow{color:var(--muted);font-size:20px}.flow-note{color:var(--muted);font-size:14px}
+.contract{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#0a1222;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:8px 14px;font-weight:700}
+button:hover{border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}
+.live{font-size:12px;font-weight:700;color:var(--warn);white-space:nowrap}
+.live.ok{color:var(--ok)}
+.final{margin-top:12px;font-weight:700}.final span{color:var(--accent)}
+video{width:100%;border-radius:var(--radius);border:1px solid var(--line);background:#000}
+pre{background:#0a1222;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+pre code{white-space:pre;word-break:normal}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.two{grid-template-columns:1fr}.hash{white-space:normal;word-break:break-all}}
+footer{color:var(--muted);border-top:1px solid var(--line);padding-top:20px;font-size:14px}
+@media(max-width:640px){.wrap{padding:0 14px 48px}header{padding:32px 0 18px}h1{font-size:34px}h2{font-size:23px}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto}button{min-height:44px}.badge{font-size:12px}}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}nav a{min-height:44px;display:inline-flex;align-items:center}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body><div>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Stellar Hacks: Full Orbit · Soroban · Testnet</div>
+  <h1>Stellar Escrow Ledger</h1>
+  <p class="lede">Buyer-seller delivery escrow for online shopping, without the handshake. The buyer funds delivery-stage milestones in XLM or USDC, the seller submits a deliverable hash per stage, and each milestone releases on buyer approval, by zero-knowledge acceptance code, or optimistically after a challenge window if the buyer goes silent. Either party can dispute a stage, locking only the unreleased balance for a named arbitrator's split ruling. Every step is an auditable on-chain event.</p>
+  <div class="badges">
+    <span class="badge"><b>●</b> Live on Stellar testnet</span>
+    <span class="badge"><b>37</b> tx hashes proven on-chain</span>
+    <span class="badge"><b>337</b> tests incl. negative controls</span>
+    <span class="badge"><b>XLM + USDC</b> milestones</span><span class="badge"><b>x402-style</b> payment gate demo</span>
+    <span class="badge">MIT</span> <a class="badge" href="app/">Live escrow explorer app (Vue 3, read-only) ↗</a>
+  </div>
+  <div class="livebar" role="status">
+    <span class="dot" id="live-dot"></span>
+    <span id="live-status" aria-live="polite">Recorded on-chain proof below — checking testnet live…</span>
+    <span id="live-detail">If the live check is unavailable, the recorded states and explorer links still stand.</span>
+  </div>
+</header>
+
+<nav aria-label="Sections"><a href="#how">How</a> <a href="#market">Market</a> <a href="#contract">Contract</a> <a href="#lifecycles">Proof</a> <a href="#video">Video</a> <a href="#safety">Safety</a> <a href="#run">Run</a></nav>
+<section id="how">
+  <h2>How it works</h2>
+  <p class="sub">One contract, one state machine, no other transitions. Every illegal move reverts with a typed error.</p>
+  <div class="grid">
+    <div class="card"><span class="num">1</span><h3>Buyer funds milestones</h3><p><code>create_milestone_escrow(client, freelancer, arbitrator, token, milestone_amounts, release_after, refund_after, challenge_window)</code> moves XLM or USDC (Stellar Asset Contract) into the contract, split into milestones, naming an arbitrator and a challenge window.</p></div>
+    <div class="card"><span class="num">2</span><h3>Seller delivers</h3><p><code>deliver_milestone(id, milestone, deliverable_hash)</code> records the deliverable hash as evidence and starts that milestone's optimistic challenge window.</p></div>
+    <div class="card"><span class="num">3</span><h3>Milestones release</h3><p>Buyer <code>approve_milestone(id, milestone)</code> pays one milestone (partial release); the seller can also <code>claim_with_zk_proof(id, milestone, proof_a, proof_b, proof_c)</code> by proving knowledge of the buyer's acceptance code in zero knowledge (Groth16/BN254, code never on-chain), or <code>claim_milestone(id, milestone)</code> after the challenge window passes unchallenged, so a silent buyer can't strand them.</p></div>
+    <div class="card"><span class="num">4</span><h3>Dispute or reclaim</h3><p>Either party <code>dispute(id, caller)</code> to lock the balance; the named arbitrator <code>rule(id, caller, freelancer_bps)</code> splits it. No delivery by the deadline? <code>refund(id)</code> returns what is still locked.</p></div>
+  </div>
+  <div class="flow" aria-label="State machine">
+    <span class="state">Funded</span><span class="arrow">→</span>
+    <span class="state">Delivered</span><span class="arrow">→</span>
+    <span class="state end">Released</span>
+    <span class="arrow">·</span>
+    <span class="state">Funded</span><span class="arrow">→</span>
+    <span class="state refund">Refunded</span>
+    <span class="arrow">·</span>
+    <span class="state">Delivered</span><span class="arrow">→</span>
+    <span class="state refund">Disputed</span><span class="arrow">→</span>
+    <span class="state end">Settled (bps split)</span>
+  </div>
+  <p class="flow-note">Released milestone by milestone via approval or optimistic claim. Disputed locks every exit except the arbitrator's ruling. Patterns cited honestly: milestone staging from freelance marketplaces; dispute/arbitrator inspired by Kleros-style escrow (no Kleros integration); challenge window inspired by UMA's optimistic pattern (no UMA integration). ZK acceptance-code release is a real Groth16 verifier over BN254 using Soroban host functions (single-party buyer-run demo setup; see README for limits). Smart account CCB75GBUWBMR2A374V5BY47QH374CTPAHTXFCLQRTZRY4UMDVIY44HEM __check_auth is proven live on testnet (session approve <a class="hash" href="https://stellar.expert/explorer/testnet/tx/0cab154cd3be0f1231d921d3178ff2f286d7bc5bdfccf84c80aa558a89690504">0cab154c…0504</a>, scope rejection <a class="hash" href="https://stellar.expert/explorer/testnet/tx/d8d9415a2ce6e312844a4e4fa9751bc67c149261c716d3a33083466cb8707deb">d8d9415a…7deb</a> on escrow CBOJUYK3TVM2TRALRX6Z32IARENUMWYCLKTXXIGATYRTJF36PL3GFQZ2 id 6), and delivery attestation is proven live (enable <a class="hash" href="https://stellar.expert/explorer/testnet/tx/58e9a1e3870a5db15f6294ba5920c79755ae903eb3bea016ef498315545a0205">58e9a1e3…0205</a>, attest <a class="hash" href="https://stellar.expert/explorer/testnet/tx/912b2e4757475dbdf50d782749913fb0864caaea9a142a69cdb60e419ac019b4">912b2e47…19b4</a>, demo oracle key, not a carrier key); facilitator, carrier and marketplace lanes are local-only with zero on-chain proof, and IPFS is gateway-verified with pin unconfirmed (see scope note below); core lifecycle proof is the earlier deployed escrow, not the current source. The <a href="app/">live escrow explorer</a> is a Vue 3 app (vendored, no CDN) reading escrow state from Soroban RPC in the browser, read-only.</p>
+</section>
+
+<section id="market">
+  <h2>Built for online shopping and deliveries</h2>
+  <p class="sub">Online sales have a trust seam on every order — the buyer will not pay before the goods arrive as described; the seller will not ship into non-payment, silence, or chargebacks. This contract secures that buyer-to-seller payment leg, stage by stage. It claims no client, marketplace integration, award, or past performance.</p>
+  <div class="grid">
+    <div class="card"><h3>Buyer funds stages</h3><p>Milestones mirror delivery stages (shipped / delivered / accepted) and release independently, so one disputed stage never holds the whole order hostage.</p></div>
+    <div class="card"><h3>Seller proves delivery, buyer accepts in ZK</h3><p>A deliverable hash (tracking, photos, sign-off) is timestamped on-chain per milestone, and the buyer's acceptance code is proven in zero knowledge — never revealed on-chain, so it cannot be copied and replayed.</p></div>
+    <div class="card"><h3>Silence cannot strand the seller</h3><p>The challenge window is the buyer's review period. Unchallenged delivery becomes claimable; a dispute locks only the unreleased balance for the named arbitrator's basis-point split.</p></div>
+    <div class="card"><h3>Fixed price, legible</h3><p>USDC milestones via the Stellar Asset Contract keep amounts readable to both sides; no delivery by the deadline refunds the buyer.</p></div>
+  </div>
+</section>
+
+<section id="contract">
+  <h2>Contract</h2>
+  <p class="sub">Deployed on Stellar testnet. Open it in Stellar Lab, or verify the deploy transaction in the explorer.</p>
+  <div class="contract">
+    <code id="contract-id">CAAIMBF7JSFEWLYKRAWGWB6ORLNNMD5HHCXZJQEJ2GNNGAAQRXAYJXIB</code>
+    <button type="button" id="copy-btn">Copy ID</button>
+    <a href="https://lab.stellar.org/r/testnet/contract/CAAIMBF7JSFEWLYKRAWGWB6ORLNNMD5HHCXZJQEJ2GNNGAAQRXAYJXIB">Stellar Lab ↗</a>
+    <a href="https://stellar.expert/explorer/testnet/contract/CAAIMBF7JSFEWLYKRAWGWB6ORLNNMD5HHCXZJQEJ2GNNGAAQRXAYJXIB">Explorer ↗</a>
+  </div>
+  <table>
+    <tr><th>Step</th><th>Transaction</th><th>Live check</th></tr>
+    <tr><td>Wasm upload (v2)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/48909c09dcb8d1e994c9a960b6ac238e48809ce7e0b05dfc218358fc08bee7f4">48909c09…e7f4</a></td><td><span class="live" data-hash="48909c09dcb8d1e994c9a960b6ac238e48809ce7e0b05dfc218358fc08bee7f4">recorded ✓</span></td></tr>
+    <tr><td>Deploy</td>
+      <td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/abcca203e485a0cbf927dcc56d079090caf229cc18815e89c669a86b098ac702">abcca203…a702</a></td>
+      <td><span class="live" data-hash="abcca203e485a0cbf927dcc56d079090caf229cc18815e89c669a86b098ac702">recorded ✓</span></td></tr>
+  </table>
+</section>
+
+<section id="lifecycles">
+  <h2>Every path, proven on testnet</h2>
+  <p class="sub">ZK acceptance-code release, milestone partial release, dispute split, optimistic claim, USDC milestones, and the original approve/refund/timelock exits — each ran end-to-end on testnet. Click any hash to verify it in the explorer; the live check on this page re-reads every transaction from Horizon testnet in your browser. Rejected attacks (tampered ZK proof, approve while disputed, claim inside the challenge window) reverted in simulation with typed contract errors and moved no funds.</p>
+
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>v3 — ZK acceptance-code delivery release (0.6 + 0.4 XLM)</h3>
+    <p class="sub">Contract <code>CDVFEBTDTWDVMC7YFSLJ2YVCN5XFPY4RLIBILE5EEOQAVXEGZ2SMLY45</code>. Buyer enables a Groth16 verifying key + MiMC-7 commitments; seller releases each delivered milestone by proving knowledge of the acceptance secret in zero knowledge (BN254 pairing host function). A tampered proof was rejected on-chain (error #14 InvalidProof). Reproduce: <code>python3 scripts/zk_demo.py</code>.</p>
+    <table>
+      <tr><th>Step</th><th>Transaction</th><th>Live check</th></tr>
+      <tr><td>Deploy v3</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/d8dd537db366e591d2fd345e0c3468309beb73d4dd6079038c430fcbd0c35b7f">d8dd537d…b7f</a></td><td><span class="live" data-hash="d8dd537db366e591d2fd345e0c3468309beb73d4dd6079038c430fcbd0c35b7f">recorded ✓</span></td></tr>
+      <tr><td>Buyer funds milestones</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/9855d89e00ee2ff84b3988ac35f19855f68b75899289c1fc95a6ee2fc4e2bbd4">9855d89e…bd4</a></td><td><span class="live" data-hash="9855d89e00ee2ff84b3988ac35f19855f68b75899289c1fc95a6ee2fc4e2bbd4">recorded ✓</span></td></tr>
+      <tr><td>Enable ZK gate</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/c77e8166c67c389d3d634e4fb9961feaa62e771ff825c1bfca3cc3e9e6fba440">c77e8166…440</a></td><td><span class="live" data-hash="c77e8166c67c389d3d634e4fb9961feaa62e771ff825c1bfca3cc3e9e6fba440">recorded ✓</span></td></tr>
+      <tr><td>Seller delivers milestone 0</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/d08f332a0b7517b12b587ebd399c0b8bb2f120282cd82cf23759d8027b57dd00">d08f332a…d00</a></td><td><span class="live" data-hash="d08f332a0b7517b12b587ebd399c0b8bb2f120282cd82cf23759d8027b57dd00">recorded ✓</span></td></tr>
+      <tr><td>ZK claim milestone 0 (0.6 XLM)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/1150eab20b86b6662a62afc2ee16ebe248d37ed15590593685924be99124bba7">1150eab2…ba7</a></td><td><span class="live" data-hash="1150eab20b86b6662a62afc2ee16ebe248d37ed15590593685924be99124bba7">recorded ✓</span></td></tr>
+      <tr><td>Seller delivers milestone 1</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/c680979995b06ee05fe98dfee0479329fe0f156a7a308f0064233362db2cd98b">c6809799…98b</a></td><td><span class="live" data-hash="c680979995b06ee05fe98dfee0479329fe0f156a7a308f0064233362db2cd98b">recorded ✓</span></td></tr>
+      <tr><td>ZK claim milestone 1 (0.4 XLM)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/496b627cd7f89a20b23608b242039a3542724e938a7a1383343cb5412d6ff070">496b627c…070</a></td><td><span class="live" data-hash="496b627cd7f89a20b23608b242039a3542724e938a7a1383343cb5412d6ff070">recorded ✓</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>v2 Escrow 0 — Milestone partial release (0.6 + 0.4 XLM)</h3>
+    <table>
+      <tr><th>Step</th><th>Transaction</th><th>Live check</th></tr>
+      <tr><td>Create milestones</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/1d6fee913b2338cb6b8d6578ec941215b134ab47b2acbf57b779014d9ca37028">1d6fee91…7028</a></td><td><span class="live" data-hash="1d6fee913b2338cb6b8d6578ec941215b134ab47b2acbf57b779014d9ca37028">recorded ✓</span></td></tr>
+      <tr><td>Seller delivers milestone 0</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/1e119e03f700e9d14c247775cda4117a0b58b90d5e7358ff96a74579597375d0">1e119e03…75d0</a></td><td><span class="live" data-hash="1e119e03f700e9d14c247775cda4117a0b58b90d5e7358ff96a74579597375d0">recorded ✓</span></td></tr>
+      <tr><td>Approve milestone 0 (partial)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/5e9636b552a096299a9390e17dfab8b6cd940a7f805692a695954760b1a099f5">5e9636b5…99f5</a></td><td><span class="live" data-hash="5e9636b552a096299a9390e17dfab8b6cd940a7f805692a695954760b1a099f5">recorded ✓</span></td></tr>
+      <tr><td>Seller delivers milestone 1</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/6456a411cd5cc75f8a0766df974c1bdf3191897eb2d30d38591af843e12b04de">6456a411…04de</a></td><td><span class="live" data-hash="6456a411cd5cc75f8a0766df974c1bdf3191897eb2d30d38591af843e12b04de">recorded ✓</span></td></tr>
+      <tr><td>Approve milestone 1</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/74a91042a866149561235994d3960299184635042413eb147d94b7d4497c72b4">74a91042…72b4</a></td><td><span class="live" data-hash="74a91042a866149561235994d3960299184635042413eb147d94b7d4497c72b4">recorded ✓</span></td></tr>
+    </table>
+    <p class="final">Mid-state read back: <span>released 6,000,000 / 10,000,000 stroops, still Delivered</span> · Final: <span>Released</span></p>
+  </div>
+
+  <div class="two" style="margin-bottom:14px">
+    <div class="card">
+      <h3>v2 Escrow 1 — Dispute + arbitrator 70/30 split (1 XLM)</h3>
+      <table>
+        <tr><th>Step</th><th>Transaction</th><th>Live</th></tr>
+        <tr><td>Create (1 XLM)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/8175efd5d327f695c8c2065a502e44e5932a43d8c8f64fd3dbd27a6747c58692">8175efd5…8692</a></td><td><span class="live" data-hash="8175efd5d327f695c8c2065a502e44e5932a43d8c8f64fd3dbd27a6747c58692">recorded ✓</span></td></tr>
+        <tr><td>Seller delivers</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/1299fe3f27afe6fcd76a179dcc8a6601cc1c8972fdd3418d5249e83377616ced">1299fe3f…6ced</a></td><td><span class="live" data-hash="1299fe3f27afe6fcd76a179dcc8a6601cc1c8972fdd3418d5249e83377616ced">recorded ✓</span></td></tr>
+        <tr><td>Dispute (lock)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/558c772ca0461305e207c90baa0a4e24e3a7e560a1bca9700f09b2110cd1ad46">558c772c…ad46</a></td><td><span class="live" data-hash="558c772ca0461305e207c90baa0a4e24e3a7e560a1bca9700f09b2110cd1ad46">recorded ✓</span></td></tr>
+        <tr><td>Rule 7000 bps</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/22105d6651d2550c697e7f49756748acd5847cf3d23d4605909e5544e11c0c40">22105d66…0c40</a></td><td><span class="live" data-hash="22105d6651d2550c697e7f49756748acd5847cf3d23d4605909e5544e11c0c40">recorded ✓</span></td></tr>
+      </table>
+      <p class="final">Approve while disputed rejected on-chain · Final: <span>Settled</span> 0.7 / 0.3 XLM</p>
+    </div>
+    <div class="card">
+      <h3>v2 Escrow 2 — Optimistic challenge window (45s)</h3>
+      <table>
+        <tr><th>Step</th><th>Transaction</th><th>Live</th></tr>
+        <tr><td>Create (1 XLM)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/b93db3d7e2e64ee16a0fe9fd0b8601b41dfe2e621689a37d9cb366ebacf1f789">b93db3d7…f789</a></td><td><span class="live" data-hash="b93db3d7e2e64ee16a0fe9fd0b8601b41dfe2e621689a37d9cb366ebacf1f789">recorded ✓</span></td></tr>
+        <tr><td>Deliver</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/a745855ab77e9dc9e81a4c4ca48ffe6c099ef2b66212df2982da512ff5d336eb">a745855a…36eb</a></td><td><span class="live" data-hash="a745855ab77e9dc9e81a4c4ca48ffe6c099ef2b66212df2982da512ff5d336eb">recorded ✓</span></td></tr>
+        <tr><td>Claim after window</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/f1c9b93eceb6c43349813c9f72ddba408d994702f7be340072aa763ed4a7e87e">f1c9b93e…87e</a></td><td><span class="live" data-hash="f1c9b93eceb6c43349813c9f72ddba408d994702f7be340072aa763ed4a7e87e">recorded ✓</span></td></tr>
+      </table>
+      <p class="final">Claim inside window rejected (<code>ChallengeWindowOpen</code>) · Final: <span>Released</span></p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>v2 Escrow 3 — USDC milestones (2.5 + 2.5 USDC, Circle testnet USDC SAC) + x402-style gate</h3>
+    <table>
+      <tr><th>Step</th><th>Transaction</th><th>Live check</th></tr>
+      <tr><td>Acquire testnet USDC (DEX)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/682bec80b000e8c9b4ab52e23a063053a35e7488b2a7229f5609944289cfaa8a">682bec80…aa8a</a></td><td><span class="live" data-hash="682bec80b000e8c9b4ab52e23a063053a35e7488b2a7229f5609944289cfaa8a">recorded ✓</span></td></tr>
+      <tr><td>Create USDC milestones</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/635de0113d871fa7d2fec67453167edc060d4f20448740a47f72a3b8303f9523">635de011…9523</a></td><td><span class="live" data-hash="635de0113d871fa7d2fec67453167edc060d4f20448740a47f72a3b8303f9523">recorded ✓</span></td></tr>
+      <tr><td>Seller delivers milestone 0</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/016e6bd519b386836b1f159c9a0181354a98a3485718a2de211174048729b38e">016e6bd5…b38e</a></td><td><span class="live" data-hash="016e6bd519b386836b1f159c9a0181354a98a3485718a2de211174048729b38e">recorded ✓</span></td></tr>
+      <tr><td>Approve milestone 0 (2.5 USDC)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/34b0913ce523054f731979d3c178b00a4a233f8c25811c0a560ec37b68910ae2">34b0913c…0ae2</a></td><td><span class="live" data-hash="34b0913ce523054f731979d3c178b00a4a233f8c25811c0a560ec37b68910ae2">recorded ✓</span></td></tr>
+      <tr><td>Seller delivers milestone 1</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/82199274fa389a09878acbf4bd7fb1a5c6b6f95e224d4380502ce05a97a4f24b">82199274…f24b</a></td><td><span class="live" data-hash="82199274fa389a09878acbf4bd7fb1a5c6b6f95e224d4380502ce05a97a4f24b">recorded ✓</span></td></tr>
+      <tr><td>Approve milestone 1 (2.5 USDC)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/b3b896ebe0bde6346e5891cf90cd126ce1624e086b309ab7f3ed3c436e3232cf">b3b896eb…32cf</a></td><td><span class="live" data-hash="b3b896ebe0bde6346e5891cf90cd126ce1624e086b309ab7f3ed3c436e3232cf">recorded ✓</span></td></tr>
+      <tr><td>x402-style gate payment (0.10 USDC)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/c9284a1e511b75275d997368bc77eb0683a73d9c609a559bf6dceb93b3e7fa3f">c9284a1e…fa3f</a></td><td><span class="live" data-hash="c9284a1e511b75275d997368bc77eb0683a73d9c609a559bf6dceb93b3e7fa3f">recorded ✓</span></td></tr>
+    </table>
+    <p class="final">Freelancer USDC 0 → 2.5 → <span>5 USDC</span> · Final: <span>Released</span> · Evidence endpoint: 402 → pay → Horizon-verified 200, replay rejected (self-settled demo, no facilitator)</p>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>v1 Escrow 0 — Approve &amp; release (original contract)</h3>
+    <p class="sub">Original v1 contract <code>CBUYX3GWZOEY5LL2WXKWBVD6TRHX6K5SKZBKIQ5EF2HJVE6APCOTERUJ</code>; v2 keeps its API (<code>create</code> = one milestone, no arbitrator, zero challenge window).</p>
+    <table>
+      <tr><th>Step</th><th>Transaction</th><th>Live check</th></tr>
+      <tr><td>Deploy v1</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/7f4fd111b22e270a3ef3afd030a537a9b8fb8214127f56a4be3c962da420310e">7f4fd111…310e</a></td><td><span class="live" data-hash="7f4fd111b22e270a3ef3afd030a537a9b8fb8214127f56a4be3c962da420310e">recorded ✓</span></td></tr>
+      <tr><td>Create / fund</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/b7d6475fa471a887b0f3b6eb8a78c8675559dcaad27fc65993a8b540d5dd423b">b7d6475f…423b</a></td><td><span class="live" data-hash="b7d6475fa471a887b0f3b6eb8a78c8675559dcaad27fc65993a8b540d5dd423b">recorded ✓</span></td></tr>
+      <tr><td>Deliver (evidence hash)</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/13221630876845e05a0412d651d7c2b7055b1af48b7e383c7a0681ea3fc19f4a">13221630…9f4a</a></td><td><span class="live" data-hash="13221630876845e05a0412d651d7c2b7055b1af48b7e383c7a0681ea3fc19f4a">recorded ✓</span></td></tr>
+      <tr><td>Approve / release</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/d158a9f4dbe8aa4da6dc5374ad272a563457d591c83d563d93135a798e99e168">d158a9f4…e168</a></td><td><span class="live" data-hash="d158a9f4dbe8aa4da6dc5374ad272a563457d591c83d563d93135a798e99e168">recorded ✓</span></td></tr>
+    </table>
+    <p class="final">Final state read back from chain: <span>Released</span> · 10,000,000 stroops (1 XLM)</p>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>v1 Escrow 1 — Refund, never delivered</h3>
+      <table>
+        <tr><th>Step</th><th>Transaction</th><th>Live</th></tr>
+        <tr><td>Create</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/f0433840bd2fee45a66cbb0edcba0d9f5f0bc04469755d454406d810570e72ad">f0433840…72ad</a></td><td><span class="live" data-hash="f0433840bd2fee45a66cbb0edcba0d9f5f0bc04469755d454406d810570e72ad">recorded ✓</span></td></tr>
+        <tr><td>Refund after deadline</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/c9bf0571c8b4e86c91201eac1b9214bb1fb63fd819eeb704675ff8c3af9d3f8f">c9bf0571…3f8f</a></td><td><span class="live" data-hash="c9bf0571c8b4e86c91201eac1b9214bb1fb63fd819eeb704675ff8c3af9d3f8f">recorded ✓</span></td></tr>
+      </table>
+      <p class="final">Final state: <span>Refunded</span></p>
+    </div>
+    <div class="card">
+      <h3>v1 Escrow 2 — Timelock claim, client silent</h3>
+      <table>
+        <tr><th>Step</th><th>Transaction</th><th>Live</th></tr>
+        <tr><td>Create</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/928b955589337167d61972d89c1326a691f027de68164ff4ee5682533c3d5976">928b9555…5976</a></td><td><span class="live" data-hash="928b955589337167d61972d89c1326a691f027de68164ff4ee5682533c3d5976">recorded ✓</span></td></tr>
+        <tr><td>Deliver</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/aa0ec2b6c9cfe0e39cb73939b2d8912deed1d3ec40f58356c09dea88529750e2">aa0ec2b6…50e2</a></td><td><span class="live" data-hash="aa0ec2b6c9cfe0e39cb73939b2d8912deed1d3ec40f58356c09dea88529750e2">recorded ✓</span></td></tr>
+        <tr><td>Claim after timelock</td><td><a class="hash" href="https://stellar.expert/explorer/testnet/tx/d7f71b7c51ea5e990a77e3e9c0ab2965bf40c3b95bd60aeac79152849de87db7">d7f71b7c…db7</a></td><td><span class="live" data-hash="d7f71b7c51ea5e990a77e3e9c0ab2965bf40c3b95bd60aeac79152849de87db7">recorded ✓</span></td></tr>
+      </table>
+      <p class="final">Final state: <span>Released</span> · event <code>via_timelock: true</code></p>
+    </div>
+  </div>
+</section>
+
+<section id="video">
+  <h2>60-second walkthrough (video predates the 337-test count)</h2>
+  <p class="sub">Milestone partial release, dispute split, challenge window, and USDC + x402 gate — with the transaction hashes proven above. The video cut predates the smart-account-live / attestation-live runs; regeneration pending.</p>
+  <video controls aria-label="Demo video" preload="metadata" src="demo.mp4"></video>
+  <p class="flow-note">Video file: <a href="demo.mp4">demo.mp4</a> (also at the repository root).</p>
+</section>
+
+<section id="safety">
+  <h2>Fail-closed by test</h2>
+  <p class="sub">337 tests: 139 escrow + 8 smart-account + 12 ZK prover + 94 frontend + 18 IPFS + 19 marketplace + 20 facilitator + 11 carrier + 5 x402-demo + 11 smart-account-live, including negative controls. Local-only lanes below have zero on-chain proof. Each attack below is rejected by contract logic, not by convention.</p>
+  <div class="two">
+    <div class="card"><table>
+      <tr><th>Attack / mistake</th><th>Result</th></tr>
+      <tr><td>Double milestone pay</td><td>rejected</td></tr>
+      <tr><td>Dispute after release</td><td>rejected</td></tr>
+      <tr><td>Non-arbitrator ruling</td><td>rejected</td></tr>
+      <tr><td>Split over 100% (10001 bps)</td><td>rejected</td></tr>
+      <tr><td>Approve before delivery</td><td>rejected</td></tr>
+      <tr><td>Timelock claim before release time</td><td>rejected</td></tr>
+      <tr><td>Refund before deadline</td><td>rejected</td></tr>
+    </table></div>
+    <div class="card"><table>
+      <tr><th>Attack / mistake</th><th>Result</th></tr>
+      <tr><td>Claim during challenge window</td><td>rejected</td></tr>
+      <tr><td>Any exit while disputed</td><td>locked</td></tr>
+      <tr><td>Refund after delivery</td><td>rejected</td></tr>
+      <tr><td>Zero amount / same-party escrow</td><td>rejected</td></tr>
+      <tr><td>Wrong role calling approve/deliver</td><td><code>require_auth</code> rejects</td></tr>
+      <tr><td>Typed errors</td><td>22 typed errors: <code>NotFound · InvalidAmount · InvalidState · TimelockNotReached · RefundNotAvailable · SameParty · InvalidMilestones · NoArbitrator · NotArbitrator · InvalidSplit · ChallengeWindowOpen · NotParty · ZkNotEnabled · InvalidProof · ZkAlreadyEnabled · InvalidVerifyingKey · AttestationNotEnabled · AttestationAlreadyEnabled · InvalidAttestation · AttestationReplayed · AttestationStale · AttestationRequired</code></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <pre><code>cargo test   # 139 escrow + 8 smart-account; 337 total
+cargo test --manifest-path tools/zk-prover/Cargo.toml   # 12 ZK prover
+python3 scripts/run_python_tests.py   # 142 Python (58 page + 18 IPFS + 19 marketplace + 20 facilitator + 11 carrier + 5 x402-demo + 11 smart-account-live) + 36 Node
+node --test tests/frontend/app.test.cjs   # 36 live-app tests (94 frontend total)
+
+CONTRACT_ID=CAAIMBF7JSFEWLYKRAWGWB6ORLNNMD5HHCXZJQEJ2GNNGAAQRXAYJXIB ./scripts/demo.sh
+python3 demo/x402_demo.py   # x402-style payment-gated evidence demo</code></pre>
+  <p class="sub">Contract API: <code>create(client, freelancer, token, amount, release_after, refund_after)</code> · <code>create_milestone_escrow(client, freelancer, arbitrator, token, milestone_amounts, release_after, refund_after, challenge_window)</code> · <code>deliver(id, deliverable_hash)</code> / <code>deliver_milestone(id, milestone, deliverable_hash)</code> · <code>approve(id)</code> / <code>approve_milestone(id, milestone)</code> · <code>claim(id)</code> / <code>claim_milestone(id, milestone)</code> · <code>dispute(id, caller)</code> · <code>rule(id, caller, freelancer_bps)</code> · <code>refund(id)</code> · <code>enable_zk_release(id, vk_alpha, vk_beta, vk_gamma, vk_delta, vk_ic, commitments)</code> · <code>claim_with_zk_proof(id, milestone, proof_a, proof_b, proof_c)</code> · <code>enable_delivery_attestation(id, oracle_pubkey, tracking_hash, max_age_secs)</code> · <code>attestation_payload(id, milestone, tracking_hash, attested_at, nonce)</code> · <code>attest_delivery(id, milestone, tracking_hash, attested_at, nonce, signature)</code> · <code>get(id)</code> / <code>get_milestone(id, milestone)</code> / <code>get_zk(id)</code> / <code>get_attestation_config(id)</code> / <code>get_attestation_record(id, milestone)</code> / <code>count()</code>. Source: <code>contracts/escrow/src/lib.rs</code>, tests in <code>contracts/escrow/src/test.rs</code>, x402-style demo in <code>demo/x402_demo.py</code>.</p>
+<div class="card" style="margin-top:14px"><h3>Honest scope: proven vs local-only</h3>
+<p class="sub">On-chain proven: core escrow lifecycles — 37 unique testnet transaction hashes on this page and in the README, Horizon-verified 37/37, from earlier deployed contracts that are not the current source. Also live 2026-12-29: smart-account __check_auth on escrow CBOJUYK3TVM2TRALRX6Z32IARENUMWYCLKTXXIGATYRTJF36PL3GFQZ2 id 6 with client CCB75GBUWBMR2A374V5BY47QH374CTPAHTXFCLQRTZRY4UMDVIY44HEM — session approve 0cab154cd3be0f1231d921d3178ff2f286d7bc5bdfccf84c80aa558a89690504, on-chain scope/exhausted/expired rejections d8d9415a2ce6e312844a4e4fa9751bc67c149261c716d3a33083466cb8707deb / d94f11312e7a828c1e9b5664c47fd17d898d547499e5d1ffe681afbbb4b1a0b1 / 2519a3efeaa7c1f4ddc79c78100e6bf224debb8d6acff521357757c089f0086c, final state Released (ephemeral session key, no passkey/wallet); delivery attestation on fresh current-source escrow CD4LP4METAL7NY2IUVHL24MYLNKBCLBF7F3DW6WMUMFCMXYXEESBPOVB — enable 58e9a1e3870a5db15f6294ba5920c79755ae903eb3bea016ef498315545a0205, attest 912b2e4757475dbdf50d782749913fb0864caaea9a142a69cdb60e419ac019b4 and e2b2e3089832a2155058c97938375b875cbc49dddc9f772946a6aaa289130054, approve-pays 17a09aa2ed5259b894c95b6e91fe5a1c5fb3cb7eccc36cd4a7e030b2e9035887 (demo oracle key, not a carrier key; forged/stale/replay negatives were live-simulation rejections, no failed-tx hashes claimed). Frontend: this static judge page plus the <a href="app/">live Vue 3 escrow explorer</a> (vendored, no CDN, Soroban RPC reads, read-only). Local-only, zero on-chain proof: x402 facilitator (hosted settlement not proven), carrier adapter (mock/sandbox, no carrier integration), marketplace checkout (local mock).</p></div>
+<div class="card" style="margin-top:14px"><h3>IPFS content-addressed evidence (gateway-verified, pin unconfirmed)</h3>
+<p class="sub">Delivery evidence can be addressed on IPFS with a CIDv1 (raw codec, sha2-256) computed locally by <code>demo/ipfs_evidence.py</code> — the CID digest is the identical sha256 bound on-chain as the attestation tracking_hash, so on-chain hash and IPFS content bind to the same bytes. The current demo cut bafkreih7om67zxag6m44nt6sfjepcdltbgncklydnqshkko2fdw472jx44 was gateway-verified retrievable 2026-12-29 via gateway.pinata.cloud (HTTP 200, 727,821 bytes, sha256 exact, twice; ipfs.io/dweb.link returned 403 from the build egress), but pin location is unconfirmed — worker-1 Kubo pin ls / re-pin still owed, so no pin claim is made (manifest in docs/stellar-demo-evidence-manifest.json). Retrieval availability is not guaranteed without a confirmed pinner.</p></div>
+</section>
+
+<footer>
+  Stellar Escrow Ledger — Copper Consulting Agency · Stellar testnet only; no mainnet funds. Verify any hash at
+  <code>https://stellar.expert/explorer/testnet/tx/&lt;hash&gt;</code>.
+</footer>
+</div>
+
+<script>
+(function(){
+  var HORIZON="https://horizon-testnet.stellar.org";
+  var badges=[].slice.call(document.querySelectorAll(".live[data-hash]"));
+  var status=document.getElementById("live-status");
+  var detail=document.getElementById("live-detail");
+  var dot=document.getElementById("live-dot");
+  document.getElementById("copy-btn").addEventListener("click",function(){
+    var id=document.getElementById("contract-id").textContent.trim();
+    var btn=this;
+    function done(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent="Copy ID";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(id).then(done,function(){});}
+  });
+  function fetchTx(hash){
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},7000):null;
+    return fetch(HORIZON+"/transactions/"+hash,ctrl?{signal:ctrl.signal}:{})
+      .then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();});
+  }
+  // Live read: re-verify every proven transaction against Horizon testnet.
+  // Any failure leaves the recorded state in place (graceful fallback).
+  Promise.all(badges.map(function(b){
+    return fetchTx(b.getAttribute("data-hash")).then(function(tx){
+      if(tx&&tx.successful){b.textContent="live ✓ ledger "+tx.ledger;b.classList.add("ok");return true;}
+      return false;
+    }).catch(function(){return false;});
+  })).then(function(results){
+    var ok=results.filter(Boolean).length;
+    if(ok===badges.length&&ok>0){
+      dot.classList.add("ok");
+      status.textContent="Live on testnet: "+ok+"/"+badges.length+" transactions verified just now.";
+      detail.textContent="Read directly from Horizon testnet in your browser.";
+    }else if(ok>0){
+      dot.classList.add("ok");
+      status.textContent="Live check: "+ok+"/"+badges.length+" transactions verified; the rest show recorded proof.";
+      detail.textContent="Explorer links verify every hash independently.";
+    }else{
+      status.textContent="Live check unavailable — showing recorded on-chain proof.";
+      detail.textContent="Open any explorer link to verify the transaction directly.";
+    }
+  });
+})();
+</script>
+</div>
+<!-- No framework/CDN script: static content + vanilla Horizon check only.
+     A decorative framework mount over the whole page was removed:
+     unpinned CDN, in-DOM template recompilation risk, rendered nothing. -->
+</body>
+</html>

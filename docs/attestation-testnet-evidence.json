@@ -1,0 +1,138 @@
+{
+  "steps": [
+    {
+      "step": "deploy_escrow",
+      "tx": "31848956390584db9bb985a0fc8311a3836dbecb89ecf7b6d02cd17817dc8fd7",
+      "stdout": "CD4LP4METAL7NY2IUVHL24MYLNKBCLBF7F3DW6WMUMFCMXYXEESBPOVB",
+      "note": "CD4LP4METAL7NY2IUVHL24MYLNKBCLBF7F3DW6WMUMFCMXYXEESBPOVB",
+      "horizon": {
+        "successful": true,
+        "ledger": 6512210
+      }
+    },
+    {
+      "step": "create_milestone_escrow",
+      "tx": "ec90145de335ef34695143bd558876316a555ca32f8c89af9afbcc2cca8dfee4",
+      "stdout": "0",
+      "note": "escrow_id=0 0.6+0.4 XLM",
+      "horizon": {
+        "successful": true,
+        "ledger": 6512211
+      }
+    },
+    {
+      "step": "enable_delivery_attestation",
+      "tx": "58e9a1e3870a5db15f6294ba5920c79755ae903eb3bea016ef498315545a0205",
+      "stdout": "null",
+      "note": "oracle_pub=96c1459b73481998... tracking=demo sha256",
+      "horizon": {
+        "successful": true,
+        "ledger": 6512213
+      }
+    },
+    {
+      "step": "forged_attestation_rejected",
+      "tx": null,
+      "stdout": "",
+      "note": "milestone=0 nonce=1 rejected (see error_lines; tx=null means CLI aborted on live simulation, no tx submitted)",
+      "error_lines": [
+        "\u274c error: transaction simulation failed: HostError: Error(Crypto, InvalidInput)",
+        "Error(Crypto, InvalidInput): failed ED25519 verification",
+        "Error(Crypto, InvalidInput): escalating error to VM trap from failed host function call: verify_sig_ed25519"
+      ]
+    },
+    {
+      "step": "stale_attestation_rejected",
+      "tx": null,
+      "stdout": "",
+      "note": "milestone=0 nonce=1 rejected (see error_lines; tx=null means CLI aborted on live simulation, no tx submitted)",
+      "error_lines": [
+        "\u274c error: transaction simulation failed: HostError: Error(Contract, #21)",
+        "Error(Contract, #21): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+      ]
+    },
+    {
+      "step": "attest_milestone_0",
+      "tx": "912b2e4757475dbdf50d782749913fb0864caaea9a142a69cdb60e419ac019b4",
+      "stdout": "null",
+      "note": "milestone=0 nonce=1 accepted",
+      "horizon": {
+        "successful": true,
+        "ledger": 6512217
+      }
+    },
+    {
+      "step": "replay_exact_rejected",
+      "tx": null,
+      "stdout": "",
+      "note": "milestone=0 nonce=1 rejected (see error_lines; tx=null means CLI aborted on live simulation, no tx submitted)",
+      "error_lines": [
+        "\u274c error: transaction simulation failed: HostError: Error(Contract, #3)",
+        "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+      ]
+    },
+    {
+      "step": "replay_nonce_rejected",
+      "tx": null,
+      "stdout": "",
+      "note": "milestone=1 nonce=1 rejected (see error_lines; tx=null means CLI aborted on live simulation, no tx submitted)",
+      "error_lines": [
+        "\u274c error: transaction simulation failed: HostError: Error(Contract, #20)",
+        "Error(Contract, #20): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+      ]
+    },
+    {
+      "step": "attest_milestone_1",
+      "tx": "e2b2e3089832a2155058c97938375b875cbc49dddc9f772946a6aaa289130054",
+      "stdout": "null",
+      "note": "milestone=1 nonce=2 accepted",
+      "horizon": {
+        "successful": true,
+        "ledger": 6512222
+      }
+    },
+    {
+      "step": "approve_milestone_0",
+      "tx": "17a09aa2ed5259b894c95b6e91fe5a1c5fb3cb7eccc36cd4a7e030b2e9035887",
+      "stdout": "null",
+      "note": "attested milestone pays on approval",
+      "horizon": {
+        "successful": true,
+        "ledger": 6512224
+      }
+    },
+    {
+      "step": "readback_get_attestation_config_0",
+      "tx": null,
+      "stdout": "{\"last_nonce\":2,\"max_age_secs\":3600,\"oracle_pubkey\":\"96c1459b734819981f579511abe5747b13bdf25e53d855c84cbcbf758359a824\",\"tracking_hash\":\"ff733dfcdc06f339c6cfd22a48f10d73099a252f036c247529da28edcfe937e7\"}",
+      "note": ""
+    },
+    {
+      "step": "readback_get_attestation_record_0",
+      "tx": null,
+      "stdout": "{\"attested_at\":1798584737,\"nonce\":1,\"oracle_pubkey\":\"96c1459b734819981f579511abe5747b13bdf25e53d855c84cbcbf758359a824\",\"recorded_at\":1798584747,\"tracking_hash\":\"ff733dfcdc06f339c6cfd22a48f10d73099a252f036c247529da28edcfe937e7\"}",
+      "note": ""
+    },
+    {
+      "step": "readback_get_attestation_record_1",
+      "tx": null,
+      "stdout": "{\"attested_at\":1798584758,\"nonce\":2,\"oracle_pubkey\":\"96c1459b734819981f579511abe5747b13bdf25e53d855c84cbcbf758359a824\",\"recorded_at\":1798584772,\"tracking_hash\":\"ff733dfcdc06f339c6cfd22a48f10d73099a252f036c247529da28edcfe937e7\"}",
+      "note": ""
+    },
+    {
+      "step": "readback_get_0",
+      "tx": null,
+      "stdout": "{\"amount\":\"10000000\",\"arbitrator\":\"GCJREYEZVNIKUIQG2YHJ3VSKDMDLK7XNWPNVXQO6PXI7ANWCMBTIYEOP\",\"challenge_window\":3600,\"client\":\"GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ\",\"freelancer\":\"GCCQE2QWC7JS5PS22GMNHRUBMBH7PDUB3ZVMB7LXTOZJX3OD3Z2QD3XG\",\"milestones\":[{\"amount\":\"6000000\",\"deliverable_hash\":\"cdac9e94cd4fb4111bc5df006abdc00805aa8e85a56b84e30d7c5e263d521fc1\",\"delivered_at\":1798584747,\"status\":\"Paid\"},{\"amount\":\"4000000\",\"deliverable_hash\":\"a00339a5cd280679ee81d03104520a2edfe3441d",
+      "note": ""
+    }
+  ],
+  "demo_bytes": 727821,
+  "demo_sha256": "ff733dfcdc06f339c6cfd22a48f10d73099a252f036c247529da28edcfe937e7",
+  "demo_cid": "bafkreih7om67zxag6m44nt6sfjepcdltbgncklydnqshkko2fdw472jx44",
+  "tracking_hash_binding": "tracking_hash = sha256(demo.mp4) = CID digest (evidence digest, not a carrier tracking id)",
+  "contract": "CD4LP4METAL7NY2IUVHL24MYLNKBCLBF7F3DW6WMUMFCMXYXEESBPOVB",
+  "wasm_sha256": "2167df8ed6d53af6bdea62d4f8e469718c53f9c2eac623c7b200d18b1a144264",
+  "escrow_id": 0,
+  "oracle_pubkey": "96c1459b734819981f579511abe5747b13bdf25e53d855c84cbcbf758359a824",
+  "oracle_label": "demo oracle key generated in-process, seed never printed/stored; not a carrier key"
+}
