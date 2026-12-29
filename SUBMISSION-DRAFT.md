@@ -146,7 +146,8 @@ claim during challenge window, every exit locked while disputed.
 `python3 scripts/run_python_tests.py` (142 Python tests + 36 Node frontend tests) ·
 `python3 scripts/zk_demo.py` (deploys fresh to testnet, friendbot,
 Horizon-verifies every hash) · `python3 demo/x402_demo.py` (needs
-testnet USDC). Static judge page (`docs/index.html`) re-verifies
+testnet USDC). Static judge page (`docs/index.html`, live at
+https://copperconsulting.github.io/stellar-escrow-ledger/ ) re-verifies
 transactions live from Horizon in the browser, and the live escrow
 explorer (`docs/app/`, Vue 3 vendored, no CDN) reads escrow state
 from Soroban RPC contract storage in the browser (read-only; 36 app
@@ -176,10 +177,27 @@ delivers or claims; only the named arbitrator rules.
   x402-style payment gate. Patterns credited honestly: Kleros-style
   arbitration and UMA-style optimistic window as inspiration, no
   integrations claimed.
-- **Market fit** — online shopping and deliveries: any marketplace,
-  direct seller, or delivery broker with the buyer–seller trust seam.
-  Monetized later (planned, not yet charged) by a small per-escrow
-  fee after mainnet and legal review. No client, user, marketplace
+- **Market fit** — first-user wedge (hypothesis, zero users today):
+  independent direct sellers of made-to-order / small-batch physical
+  goods selling outside a big marketplace (own link, social, DM) on
+  roughly $50–$2,000 orders, willing to take USDC on Stellar,
+  including cross-border sales where card fees and chargebacks bite.
+  They have the buyer–seller trust seam and no platform holdback to
+  solve it: buyers will not prepay a stranger for a custom item,
+  sellers will not make and ship it unpaid, and made / shipped /
+  accepted maps one-to-one onto milestones. Not first: large
+  marketplaces (own holdbacks, long integration cycles), sub-$20
+  orders (dispute/support cost beats any sane fee), high-value or
+  regulated goods (licensing and arbitrator enforceability first).
+  Planned fee (not implemented in the contract, not charged): 1.0%
+  of the amount actually released, capped at $25 per escrow,
+  seller-paid on release, no fee on refunded or locked funds —
+  $200 order → $2, $1,000 → $10, $5,000 → $25 cap. Gated on mainnet,
+  security review, and legal review (escrow / money-transmission
+  licensing); 1% does not cover human arbitration, so production
+  needs a separate dispute-cost design. Segment and fee are to be
+  validated with seller interviews and a pilot; no
+  willingness-to-pay evidence, client, user, marketplace
   integration, partnership, award, or past performance is claimed.
 - **Code quality** — typed errors (22) and events, role auth,
   negative-control table in README, backward-compatible v1 API,

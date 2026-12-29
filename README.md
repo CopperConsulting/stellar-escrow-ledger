@@ -165,8 +165,9 @@ split, challenge window, USDC + x402 gate, hashes on slides). The video
 cut predates the smart-account-live / attestation-live runs and the
 337-test count; its on-slide labels are the older ones and regeneration
 is pending (`python3 scripts/make_demo_video.py`). `docs/index.html` is
-a static judge page that re-verifies the proven transactions live from
-Horizon in the browser, and `docs/app/` is the live Vue escrow explorer
+a static judge page, live at
+https://copperconsulting.github.io/stellar-escrow-ledger/ —
+it re-verifies the proven transactions live from Horizon in the browser, and `docs/app/` is the live Vue escrow explorer
 (read-only, Soroban RPC reads, no CDN).
 
 ## Architecture
@@ -345,21 +346,54 @@ Typed errors (22): `NotFound` (1), `InvalidAmount` (2),
 `InvalidAttestation` (19), `AttestationReplayed` (20),
 `AttestationStale` (21), `AttestationRequired` (22).
 
-## Who this is for, and honest gaps
+## Who this is for first, what it would charge, and honest gaps
 
-Any marketplace, direct seller, or delivery broker with the
-buyer–seller trust seam: payment per delivery stage instead of
-all-or-nothing, proof hashes instead of screenshots, a review window
-that cannot strand the seller, an arbitrator split that cannot claw
-back accepted stages, and USDC amounts both sides can read. Planned
-monetization (not yet charged): a small per-escrow fee, only after
-mainnet deployment and legal review.
+**First-user segment (a wedge hypothesis, not a user claim — there
+are zero users, clients, or integrations today): independent direct
+sellers of made-to-order or small-batch physical goods, selling
+outside a big marketplace through their own link, social, or DM
+channel, on orders roughly $50–$2,000, who already take — or are
+willing to take — USDC on Stellar, including cross-border sales
+where card fees and chargeback risk bite hardest.** That segment has
+the exact trust seam this contract secures and no platform to solve
+it for them: the buyer will not prepay a stranger for a custom item,
+the seller will not make and ship it unpaid, and the natural stages
+(made / shipped / accepted) map one-to-one onto milestones, so one
+disputed stage never holds the whole order hostage. Bank escrow is
+priced and papered for far larger transactions; a marketplace
+holdback only exists inside that marketplace. Deliberately **not**
+first: large marketplaces (they already run holdbacks and have long
+integration cycles), sub-$20 orders (support and dispute cost would
+exceed any sane fee; cards already work), and high-value or
+regulated goods (arbitrator enforceability and licensing must come
+first). Expansion, only if the wedge validates: checkout plugins and
+seller platforms, then marketplaces and delivery brokers.
+
+**Planned fee (not implemented, not charged): 1.0% of the amount
+actually released to the seller, capped at $25 per escrow, disclosed
+and fixed at escrow creation, seller-paid on release.** No fee on
+refunded or still-locked funds — the fee is earned only when a
+milestone pays out, which keeps the incentive on completed delivery.
+Arithmetic: a $200 order pays $2, a $1,000 order pays $10, a $5,000
+order pays the $25 cap (0.5% effective). The current contract
+contains **no fee logic at all**; adding it is roadmap work gated on
+mainnet deployment, a security review, and legal review of escrow /
+money-transmission licensing and arbitrator enforceability. Honest
+limit: 1% does not pay for human arbitration — today the named
+arbitrator acts by the parties' own agreement, and production needs
+an explicit dispute-cost design (for example a separate dispute fee
+or bond) rather than pretending the release fee covers it. The fee
+and segment are hypotheses to validate with seller interviews and a
+pilot before anything is charged; no willingness-to-pay evidence
+exists yet, and none is claimed.
 
 Gaps, plainly: testnet only — mainnet needs a security review and
 legal review of arbitrator enforceability. No hosted transactional web
 app (CLI demos + static judge page + read-only live Vue explorer in
 `docs/app/`, no wallet/signing in the browser; `HOSTING-DEC29.md`
-prepares $0 hosting, nothing published). Single named arbitrator, no juror court or
+judge page live on GitHub Pages:
+https://copperconsulting.github.io/stellar-escrow-ledger/ ).
+Single named arbitrator, no juror court or
 arbitrator registry. ZK trusted setup is single-party (buyer-run)
 pending an MPC ceremony. x402 demo is self-settled without a
 hosted facilitator (local facilitator proof only). Smart account
@@ -396,7 +430,7 @@ legal review before any mainnet use.
 - `docs/app/` — live escrow explorer (Vue 3 vendored, no CDN): reads escrow state from Soroban RPC contract storage in the browser, explorer links, loading/error/not-found states; read-only, testnet only
 - `docs/screenshots/` — 01-04 rendered previews of the demo page (not browser screenshots); 05-06 real Chromium 360px renders of the live app (see `docs/app/README.md` for capture provenance)
 - `scripts/make_demo_video.py` — regenerates the current demo video + screenshots
-- `HOSTING-DEC29.md` — $0 live-demo hosting options, prepared, not published
+- `HOSTING-DEC29.md` — $0 hosting record; judge page live on GitHub Pages (see gaps above)
 
 ## License
 
