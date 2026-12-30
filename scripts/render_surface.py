@@ -76,7 +76,7 @@ def slide_milestones():
     footer(d,1280,720); return im
 def slide_dispute():
     im,d=canvas(1280,720); eyebrow(d,64,60,"DISPUTE + ARBITRATOR SPLIT · PROVEN ON TESTNET")
-    wrap(d,"Dispute one stage, not the whole order",B(52),64,100,1150)
+    wrap(d,"Dispute one stage only",B(52),64,100,1150)
     wrap(d,"Escrow 1: 1 XLM disputed. Approve-while-disputed was rejected on-chain (InvalidState) — every exit locks except the named arbitrator's ruling: 7000 bps → Settled, 0.7 / 0.3 XLM.",R(27),64,185,1150,MUTED,38)
     y=360
     y=hashline(d,64,y,"dispute (lock)","558c772ca0461305e207c90baa0a4e24e3a7e560a1bca9700f09b2110cd1ad46")
@@ -120,10 +120,32 @@ def slide_verify():
     y=hashline(d,64,y,"v2 contract","CAAIMBF7JSFEWLYKRAWGWB6ORLNNMD5HHCXZJQEJ2GNNGAAQRXAYJXIB")
     y=hashline(d,64,y,"deploy tx","abcca203e485a0cbf927dcc56d079090caf229cc18815e89c669a86b098ac702")
     wrap(d,"Judge page (vanilla JS, mobile) re-verifies transactions live from Horizon. Smart account CCB75GBU…44HEM __check_auth proven live (session approve + rejections); attestation live, demo oracle. Reproduce: cargo test · python3 scripts/zk_demo.py",R(27),64,y+36,1150,MUTED,38)
-    wrap(d,"Honest scope: testnet only; ZK setup single-party; smart-account + attestation proven live on testnet (ephemeral session / demo oracle); IPFS gateway-verified, pin unconfirmed; no client/marketplace/carrier integration claimed.",R(25),64,520,1150,WARN,36)
+    wrap(d,"Honest scope: testnet only; ZK setup single-party; smart-account + attestation proven live on testnet (ephemeral session / demo oracle); previous cut IPFS gateway-verified, this narrated cut pin pending; no client/marketplace/carrier integration claimed.",R(25),64,520,1150,WARN,36)
     footer(d,1280,720); return im
 
-SLIDES=[slide_title,slide_problem,slide_milestones,slide_dispute,slide_challenge,slide_usdc,slide_safety,slide_verify]
+def slide_smart():
+    im,d=canvas(1280,720); eyebrow(d,64,60,"SMART-ACCOUNT SESSION POLICY \u00b7 PROVEN LIVE ON TESTNET")
+    wrap(d,"Approve-only session key",B(52),64,100,1150)
+    wrap(d,"Smart account CCB75GBU\u202644HEM: an ephemeral session key approved a milestone live, while dispute, policy change, use-cap exhaustion, and expiry were all rejected on-chain in __check_auth. 18/18 steps behaved; original policy restored.",R(27),64,185,1150,MUTED,38)
+    y=370
+    y=hashline(d,64,y,"session approve m0","0cab154cd3be0f1231d921d3178ff2f286d7bc5bdfccf84c80aa558a89690504")
+    y=hashline(d,64,y,"session dispute REJECTED","44395f0617f8d58bb6b7b17735cd113ef75f30f45aefe37dcddda0360b6f9672")
+    y=hashline(d,64,y,"cap exhausted REJECTED","d94f11312e7a828c1e9b5664c47fd17d898d547499e5d1ffe681afbbb4b1a0b1")
+    y=hashline(d,64,y,"expired session REJECTED","2519a3efeaa7c1f4ddc79c78100e6bf224debb8d6acff521357757c089f0086c")
+    wrap(d,"Honest label: ephemeral session key, not a passkey; owner paid fees, authorization differed.",R(24),64,y+24,1150,WARN)
+    footer(d,1280,720); return im
+def slide_attest():
+    im,d=canvas(1280,720); eyebrow(d,64,60,"DELIVERY ATTESTATION + IPFS CID \u00b7 PROVEN LIVE ON TESTNET")
+    wrap(d,"Oracle attests, forgeries fail",B(52),64,100,1150)
+    wrap(d,"On contract CD4LP4ME\u2026VB a buyer-registered demo oracle attested both milestones; forged, stale, and replayed attestations were rejected in live simulation. The previous silent cut\u2019s sha256 ff733dfc\u2026937e7 = CID bafkreih7\u2026jx44 was bound on-chain as tracking_hash and gateway-verified; this narrated cut\u2019s sha/CID are in docs/VIDEO-AUDIT.md, pin pending.",R(26),64,185,1150,MUTED,37)
+    y=400
+    y=hashline(d,64,y,"enable attestation","58e9a1e3870a5db15f6294ba5920c79755ae903eb3bea016ef498315545a0205")
+    y=hashline(d,64,y,"attest milestone 0","912b2e4757475dbdf50d782749913fb0864caaea9a142a69cdb60e419ac019b4")
+    y=hashline(d,64,y,"attest milestone 1","e2b2e3089832a2155058c97938375b875cbc49dddc9f772946a6aaa289130054")
+    y=hashline(d,64,y,"attested m0 pays","17a09aa2ed5259b894c95b6e91fe5a1c5fb3cb7eccc36cd4a7e030b2e9035887")
+    footer(d,1280,720); return im
+
+SLIDES=[slide_title,slide_problem,slide_milestones,slide_dispute,slide_challenge,slide_usdc,slide_smart,slide_attest,slide_safety,slide_verify]
 
 # ---------------- page previews 1440x1000 ----------------
 def preview_hero():

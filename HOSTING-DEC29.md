@@ -1,6 +1,8 @@
-# Hosting — live on GitHub Pages ($0)
+# Hosting — live: escrow Vue subdomain + GitHub Pages judge page ($0)
 
-Status: **published.** The judge page is live at
+Status: **published.** Escrow Vue app (Vue 3 + Tailwind, `frontend/app/`)
+is live at https://escrow.copperconsulting.xyz/ (TLS, static dist;
+Helia bundle at `/helia/`, explorer at `/app/`). The judge page is live at
 https://copperconsulting.github.io/stellar-escrow-ledger/ (GitHub
 Pages from `docs/` on `main` of
 `CopperConsulting/stellar-escrow-ledger`), verified HTTP 200 with
@@ -21,8 +23,9 @@ hosted: on-chain proof is the core escrow hashes in `README.md`
 (37 unique, Horizon-verified 37/37, earlier deployed contracts — not
 the current source), plus smart-account `__check_auth` and attestation
 proven live 2026-12-29 (hashes in README). Facilitator, carrier and
-marketplace lanes are local-only with zero on-chain proof; IPFS current
-cut is gateway-verified with pin location unconfirmed.
+marketplace lanes are local-only with zero on-chain proof; IPFS narrated
+demo pinned recursive on two Kubo nodes (CID `bafybeigzy7zj6bqttz4uzhsd4ymdte2h45cbwdi7wyzjxeey3nvokzmcle`),
+IPNS `k51qzi5uqu5diabexjux27opei80o2lftn614av7voojzh0zwnmcequvjpodrs` + DNSLink resolve to it.
 
 ## Options ($0)
 
@@ -41,8 +44,8 @@ cut is gateway-verified with pin location unconfirmed.
 ## Publishing checklist (done 2026-12-29)
 
 - [x] Published via GitHub Pages from `docs/` on `main`.
-- [x] `python3 scripts/run_python_tests.py` green (142 Python tests +
-      36 Node; 337 total with Rust suites).
+- [x] `python3 scripts/run_python_tests.py` green (229 Python +
+      134 Node; 522 total with Rust suites).
 - [x] No personal name, secret, or infrastructure detail in `docs/`
       (scrub grep clean in the stellar-market lane).
 - [x] Published URL verified HTTP 200, byte-identical to

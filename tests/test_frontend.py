@@ -68,7 +68,7 @@ def test_a11y_live_region_and_status():
     assert 'role="status"' in docs and 'aria-live="polite"' in docs
 def test_a11y_video_label_and_controls():
     v=[a for t,a in DP.tags if t=="video"][0]
-    assert v.get("aria-label") and "controls" in v and v.get("src")=="demo.mp4"
+    assert v.get("aria-label") and "controls" in v and v.get("src")=="https://ipfs.io/ipfs/bafybeigzy7zj6bqttz4uzhsd4ymdte2h45cbwdi7wyzjxeey3nvokzmcle"
 def test_a11y_focus_visible():
     assert ":focus-visible{outline:3px" in docs
 def test_a11y_state_machine_label():
@@ -101,8 +101,7 @@ def test_live_check_partial_and_full_states():
     assert "transactions verified just now" in docs and "the rest show recorded proof" in docs
 def test_honest_scope_claims():
     for s in ["no Kleros integration","no UMA integration","testnet only; no mainnet funds","claims no client",
-              "337","139 escrow","8 smart-account","12 ZK prover","94 frontend","18 IPFS","19 marketplace",
-              "20 facilitator","11 carrier","5 x402-demo","11 smart-account-live",
+              "522","139 escrow","8 smart-account","12 ZK prover","229 Python","134 Node",
               "CBOJUYK3TVM2TRALRX6Z32IARENUMWYCLKTXXIGATYRTJF36PL3GFQZ2",
               "CCB75GBUWBMR2A374V5BY47QH374CTPAHTXFCLQRTZRY4UMDVIY44HEM","local-only","zero on-chain proof","not the current source","37 unique",
               "Horizon-verified 37/37","22 typed errors","AttestationRequired",
@@ -110,7 +109,7 @@ def test_honest_scope_claims():
         assert s in docs,s
     readme=pathlib.Path("README.md").read_text(); sub=pathlib.Path("SUBMISSION-DRAFT.md").read_text()
     for text in (readme,sub):
-        for s in ["337","139 escrow + 8 smart-account + 12 ZK prover + 94 frontend + 18 IPFS + 19 marketplace + 20 facilitator + 11 carrier + 5 x402-demo + 11 smart-account-live",
+        for s in ["522","139 escrow + 8 smart-account + 12 ZK prover + 229 Python + 134 Node",
                   "CBOJUYK3TVM2TRALRX6Z32IARENUMWYCLKTXXIGATYRTJF36PL3GFQZ2",
                   "CCB75GBUWBMR2A374V5BY47QH374CTPAHTXFCLQRTZRY4UMDVIY44HEM",
                   "local-only","zero on-chain proof","not the current source","37"]:

@@ -1,0 +1,1 @@
+function f(n){return n[Symbol.asyncIterator]!=null}function o(n,r){return f(n)?(async function*(){let t=0;if(!(r<1)){for await(const e of n)if(yield e,t++,t===r)return}})():(function*(){let t=0;if(!(r<1)){for(const e of n)if(yield e,t++,t===r)return}})()}export{o as t};

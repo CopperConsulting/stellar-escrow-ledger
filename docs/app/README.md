@@ -49,3 +49,9 @@ build VM's browser egress tunnel blocks direct testnet fetches, so the
 capture replayed RPC/Horizon responses captured live from testnet
 seconds earlier through the identical app code path; in a normal
 browser the same reads go straight to Soroban RPC/Horizon.
+
+## Onchain checkout
+
+`checkout/` is the write counterpart of this read-only explorer: Vue +
+Freighter / ephemeral test keys fund and settle milestone escrows on
+testnet (see `checkout/README.md`). This explorer stays read-only.

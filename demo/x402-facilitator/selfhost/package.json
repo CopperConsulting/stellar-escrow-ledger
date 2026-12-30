@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0",
+    "@x402/core": "2.35.0",
+    "@x402/stellar": "2.35.0"
+  },
+  "description": "Self-hosted x402 facilitator for Stellar testnet (exact scheme), public-endpoint-ready HTTP shell over @x402/stellar",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "license": "MIT",
+  "name": "x402-selfhost-facilitator",
+  "private": true,
+  "scripts": {
+    "demo": "node client-demo.mjs",
+    "start": "node facilitator-server.mjs",
+    "test": "node --test selfhost.test.mjs monitor.test.mjs",
+    "monitor": "node monitor.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

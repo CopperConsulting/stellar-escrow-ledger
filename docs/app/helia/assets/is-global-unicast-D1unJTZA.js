@@ -1,0 +1,1 @@
+import{I as i,b as r}from"./convert-zT35x5O1.js";import"./from-string-BL0BnkGV.js";import"./base36-CE0_e1kW.js";import"./base64-jQ75Z9jn.js";function e(t,n){return new i(t).contains(n)}function f(t){try{for(const{code:n,value:o}of t.getComponents())if(o!=null&&n===r)return e("2000::/3",o)}catch{}return!1}export{f as i};

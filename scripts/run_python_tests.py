@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Run all Python tests (142) plus the Node frontend suite (36).
+"""Run all Python tests (229) plus the Node suites (134).
 
-Suites: frontend page 58 + IPFS 18 (plain test_* functions) +
-marketplace 19 + facilitator 20 + carrier 11 + x402-demo 5 +
-smart-account-live 11 (unittest; offline checks of the recorded live
-run) + frontend app 36 (node --test, tests/frontend/app.test.cjs; 94
-frontend total). Together with the Rust suites (139 escrow + 8
-smart-account + 12 ZK prover) that is 337 tests total.
+Python: frontend 58 + IPFS 18 + IPFS-full 33 + backup 39 + carrier
+11+15 + marketplace 19 + facilitator 20 + x402-demo 5 +
+smart-account-live 11 = 229. Node: app 36 + checkout 21 + app-shell
+13 + backup 12 + helia 12 + x402-selfhost 40 = 134. Together with
+Rust (139 escrow + 8 smart-account + 12 ZK prover) = 522 total.
 
 Before running, honest-scope checks fail closed if the docs drift from
 the code: test-count breakdown, 22 typed errors, live labels for
-smart-account/attestation, gateway-verified/pin-unconfirmed IPFS label,
+smart-account/attestation, pinned/IPNS IPFS label,
 local-only labels for facilitator/carrier/marketplace,
 deployed-contracts-are-not-current-source, HOSTING file present, exact
 frontend API signatures, and no decorative Vue/CDN mount.
@@ -18,7 +17,7 @@ frontend API signatures, and no decorative Vue/CDN mount.
 Invocation: python3 scripts/run_python_tests.py  (any cwd)
 Fail mode: exit 1 on any scope drift, count mismatch, or test failure.
 Disable/rollback: delete this file; suites still run individually.
-Negative control: change "337", restore a stale label (e.g. "auth
+Negative control: change "522", restore a stale label (e.g. "auth
 unexercised"), or remove a local-only label in
 README.md and this runner exits 1 before running tests.
 """
@@ -35,11 +34,23 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT))
 
-EXPECTED = {"frontend": 58, "ipfs": 18, "marketplace": 19,
-            "facilitator": 20, "carrier": 11, "x402_demo": 5,
+EXPECTED = {"frontend": 58, "ipfs": 18, "ipfs_full": 33,
+            "backup": 39, "marketplace": 19, "facilitator": 20,
+            "carrier": 11, "carrier_signer": 15, "x402_demo": 5,
             "smart_account_live": 11}
-BREAKDOWN = "139 escrow + 8 smart-account + 12 ZK prover + 94 frontend + 18 IPFS + 19 marketplace + 20 facilitator + 11 carrier + 5 x402-demo + 11 smart-account-live"
-EXPECTED_JS_FRONTEND = 36
+BREAKDOWN = "139 escrow + 8 smart-account + 12 ZK prover + 229 Python + 134 Node"
+NODE_SUITES = ["tests/frontend/app.test.cjs",
+               "tests/frontend/checkout.test.cjs",
+               "frontend/app/test/checkout-math.test.mjs",
+               "frontend/app/test/escrow-sim.test.mjs",
+               "frontend/app/test/helia-parity.test.mjs",
+               "frontend/app/test/surface-audit.test.mjs",
+               "frontend/backup/test/backup.test.mjs",
+               "frontend/helia/test/peers.test.mjs",
+               "frontend/helia/test/helia-escrow.test.mjs",
+               "demo/x402-facilitator/selfhost/selfhost.test.mjs",
+               "demo/x402-facilitator/selfhost/monitor.test.mjs"]
+EXPECTED_JS = 134
 DEPLOYED = ["CBOJUYK3TVM2TRALRX6Z32IARENUMWYCLKTXXIGATYRTJF36PL3GFQZ2",
             "CCB75GBUWBMR2A374V5BY47QH374CTPAHTXFCLQRTZRY4UMDVIY44HEM"]
 
@@ -54,15 +65,14 @@ def scope_checks():
     for name, raw in [("README", readme), ("SUBMISSION", submission),
                       ("docs/index.html", page)]:
         text = " ".join(raw.split())
-        assert re.search(r"\b337\b", text) and not re.search(r"\b326\b", text), name  # \b: hashes contain 326
+        assert re.search(r"\b522\b", text), name
         for stale in ["auth unexercised", "not yet exercised",
                       "deployment-only", "stale/unpinned", "pin stale",
-                      "not pinned yet"]:
+                      "not pinned yet", "pin location unconfirmed", "pin unconfirmed"]:
             assert stale not in text.lower(), (name, stale)
         for live in ["0cab154cd3be0f1231d921d3178ff2f286d7bc5bdfccf84c80aa558a89690504",
                      "58e9a1e3870a5db15f6294ba5920c79755ae903eb3bea016ef498315545a0205",
-                     "gateway-verified", "pin location", "unconfirmed",
-                     "Vue 3"]:
+                     "pinned", "IPNS", "Vue 3"]:
             assert live.lower() in text.lower(), (name, live)
         for cid in DEPLOYED: assert cid in text, (name, cid)
         assert "local-only" in text.lower(), name
@@ -75,8 +85,7 @@ def scope_checks():
     norm=lambda s:" ".join(s.split())
     assert BREAKDOWN in norm(readme) and BREAKDOWN in norm(submission), "breakdown drift"
     for frag in ["139 escrow", "8 smart-account", "12 ZK prover",
-                 "94 frontend", "18 IPFS", "19 marketplace", "20 facilitator",
-                 "11 carrier", "5 x402-demo", "11 smart-account-live"]:
+                 "229 Python", "134 Node"]:
         assert frag in page, frag
     assert "Typed errors (22)" in readme and "typed errors (22)" in submission
     assert "22 typed errors" in page and "AttestationRequired" in page
@@ -91,8 +100,8 @@ def scope_checks():
     # docs/app/ explorer (vendored, no CDN); no CDN/mount on this page.
     assert "unpkg" not in page and 'href="app/"' in page, "Vue app link/CDN"
     assert not re.search(r'<script[^>]+src="http', page), "external script"
-    print("honest-scope checks: OK (337 breakdown, 22 errors, live "
-          "smart-account/attestation + gateway-verified IPFS labels, "
+    print("honest-scope checks: OK (522 breakdown, 22 errors, live "
+          "smart-account/attestation + pinned/IPNS IPFS labels, "
           "local-only labels, deployed != current source, HOSTING, API)")
 
 
@@ -124,16 +133,16 @@ def run_unittest(name, path, extra_path=None):
 
 
 def run_node_frontend():
-    """Run the Vue live-app suite; count parsed from node --test TAP-ish
+    """Run all Node suites; count parsed from node --test TAP-ish
     summary, fail closed on nonzero exit or count drift."""
     proc = subprocess.run(
-        ["node", "--test", "tests/frontend/app.test.cjs"],
+        ["node", "--test", *NODE_SUITES],
         cwd=ROOT, capture_output=True, text=True)
     out = proc.stdout + proc.stderr
     m = re.search(r"pass (\d+)", out)
     assert proc.returncode == 0 and m, out[-3000:]
     count = int(m.group(1))
-    assert count == EXPECTED_JS_FRONTEND, (count, EXPECTED_JS_FRONTEND)
+    assert count == EXPECTED_JS, (count, EXPECTED_JS)
     return count
 
 
@@ -142,6 +151,10 @@ def main():
     counts = {
         "frontend": run_plain("test_frontend", "tests/test_frontend.py"),
         "ipfs": run_plain("test_ipfs", "tests/test_ipfs.py"),
+        "ipfs_full": run_plain("test_ipfs_full", "tests/test_ipfs_full.py"),
+        "backup": run_unittest("test_backup", "demo/test_backup.py", "demo"),
+        "carrier_signer": run_unittest(
+            "test_carrier_signer", "demo/test_carrier_signer.py", "demo"),
         "marketplace": run_unittest(
             "test_checkout", "demo/marketplace/test_checkout.py",
             "demo/marketplace"),
@@ -158,8 +171,8 @@ def main():
     total = sum(counts.values())
     js = run_node_frontend()
     print(f"python tests: {counts} = {total} passed; "
-          f"node frontend tests: {js} passed "
-          f"(337 total with 139 escrow + 8 smart-account + 12 ZK prover)")
+          f"node tests: {js} passed "
+          f"(522 total with 139 escrow + 8 smart-account + 12 ZK prover)")
     return 0
 
 

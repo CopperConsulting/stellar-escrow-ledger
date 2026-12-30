@@ -1,0 +1,1 @@
+import{c as a,C as d}from"./message-CBLbvkof.js";function f(t){function u(n){if(t[n.toString()]==null)throw new Error("Invalid enum value");return t[n]}const r=function(e,o){const i=u(e);o.int32(i)},c=function(e){const o=e.int32();return u(o)};return a("enum",d.VARINT,r,c)}export{f as e};

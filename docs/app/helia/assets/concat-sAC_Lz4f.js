@@ -1,0 +1,1 @@
+import{a as o}from"./alloc-Dwv0YqFy.js";function a(t,e){if(t===e)return!0;if(t.byteLength!==e.byteLength)return!1;for(let r=0;r<t.byteLength;r++)if(t[r]!==e[r])return!1;return!0}function c(t){return t}function i(t,e){e==null&&(e=t.reduce((n,u)=>n+u.length,0));const r=o(e);let f=0;for(const n of t)r.set(n,f),f+=n.length;return r}export{c as a,i as c,a as e};

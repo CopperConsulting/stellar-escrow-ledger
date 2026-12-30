@@ -1,0 +1,13 @@
+# Demo narration, one line per slide in scripts/render_surface.py SLIDES order.
+# Synthesized to demo/narration/NN.mp3 (default voice); make_demo_video.py
+# times each slide to its narration clip plus 0.6s pad.
+Stellar Escrow Ledger: buyer-seller delivery escrow for online shopping, live on Stellar testnet, with three hundred thirty-seven tests.
+The trust seam: buyers will not pay before delivery, sellers will not ship into silence. One all-or-nothing payment makes every dispute a hostage situation.
+Stages release independently. On testnet, approving milestone zero released six of ten million stroops; milestone one completed the release.
+Dispute one stage, not the whole order. Approving while disputed was rejected on-chain; the named arbitrator split one X L M seventy thirty.
+Silence cannot strand the seller. A claim inside the forty-five second challenge window was rejected; after it, the seller claimed and released.
+Fixed price in U S D C, proven on testnet, plus an x four oh two style evidence gate: pay, get access, replay rejected. Local facilitator only.
+Smart-account session policy, proven live: an approve-only session key approved a milestone, while dispute, cap exhaustion, and expiry were rejected on-chain.
+Delivery attestation, proven live: a demo oracle attested both milestones; forged, stale, and replayed attestations failed. Hashes and the I P F S C I D are on screen.
+Fail-closed by test: three hundred thirty-seven tests including negative controls for tampered proofs, forged attestations, and double payment.
+Every claim is a hash. Verify the contracts and transactions on the judge page, which re-reads Horizon live. Testnet only; honest scope on screen.

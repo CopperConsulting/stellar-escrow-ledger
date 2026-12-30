@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Marketplace onchain checkout: fund a milestone escrow on Stellar testnet with Freighter or ephemeral test keys — deliver, approve, claim, dispute, arbitrate, refund.">
+<title>Marketplace onchain checkout — Stellar Escrow Ledger</title>
+<link rel="stylesheet" href="checkout.css">
+</head>
+<body>
+<div id="app" class="max-w-[880px] mx-auto px-4 pb-10">
+  <noscript>
+    <main class="card">
+      <h1>Marketplace onchain checkout</h1>
+      <p>This checkout builds and signs Soroban transactions in your browser and needs JavaScript.
+      The static <a href="../../">judge page</a> carries the recorded proof without it.</p>
+    </main>
+  </noscript>
+  <p class="text-muted py-8" role="status">Loading onchain checkout…</p>
+</div>
+<!-- Vendored Vue 3.5.22 production build (MIT, ../vendor/LICENSE.vue),
+     pinned in ../vendor/VENDOR.md — no CDN. checkout.js is the
+     dependency-free Soroban core; checkout-app.js is the Vue UI. -->
+<script src="../vendor/vue.global.prod.js"></script>
+<script src="checkout.js"></script>
+<script src="checkout-app.js"></script>
+</body>
+</html>

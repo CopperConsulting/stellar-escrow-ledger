@@ -110,13 +110,21 @@ def test_pinned_demo_cid_digest_matches_manifest():
         "docs/stellar-demo-evidence-manifest.json").read_text())
     assert manifest["previous_pinned"]["cid"] == prev
     assert manifest["previous_pinned"]["bytes"] == 823394
-    # Manifest must describe the CURRENT demo.mp4. Pin status must stay
-    # honest: gateway-verified retrieval, worker-1 pin unconfirmed
-    # (never claim a pin location that was not verified).
+    # Manifest top level must describe the CURRENT (narrated) demo.mp4,
+    # pinned recursive on two Kubo nodes (chunked UnixFS CID) with
+    # IPNS/DNSLink resolving to it. The on-chain
+    # attestation binding + gateway verification belong to the previous
+    # silent cut and must stay labeled as such.
     data = pathlib.Path("demo.mp4").read_bytes()
     assert manifest["bytes"] == len(data)
     assert manifest["sha256"] == hashlib.sha256(data).hexdigest()
     assert parse_cid(manifest["cid"])["digest_hex"] == manifest["sha256"]
-    assert "GATEWAY-VERIFIED" in manifest["pin_status"]
-    assert "UNCONFIRMED" in manifest["pin_status"]
-    assert manifest["onchain_binding"]["tracking_hash"] == manifest["sha256"]
+    assert manifest["unixfs_cid"] == \
+        "bafybeigzy7zj6bqttz4uzhsd4ymdte2h45cbwdi7wyzjxeey3nvokzmcle"
+    assert "PINNED" in manifest["pin_status"]
+    assert manifest["ipns"].startswith("k51qzi5")
+    prev_cut = manifest["previous_bound_cut"]
+    assert prev_cut["sha256"] != manifest["sha256"]
+    assert parse_cid(prev_cut["cid"])["digest_hex"] == prev_cut["sha256"]
+    assert "PINNED" in prev_cut["pin_status"]
+    assert prev_cut["onchain_binding"]["tracking_hash"] == prev_cut["sha256"]

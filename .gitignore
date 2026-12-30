@@ -5,3 +5,4 @@ COMPETITOR-GAPS-DEC28.md
 /tools/zk-prover/target
 __pycache__/
 *.pyc
+node_modules/

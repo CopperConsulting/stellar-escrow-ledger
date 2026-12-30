@@ -63,3 +63,11 @@ contract's arithmetic.
    SHA-256 hash goes on-chain, as in the demo.
 4. Mainnet use still needs the security + legal review the repo
    README calls out. No marketplace integration is claimed today.
+
+## Onchain version
+
+`docs/app/checkout/` is the real-transaction counterpart: Vue +
+Freighter / ephemeral test keys funding milestone escrows on Stellar
+testnet (deliver/approve/claim/dispute/rule/refund), proven live by
+`scripts/marketplace_onchain_live.cjs`. This demo stays the offline
+local mock.

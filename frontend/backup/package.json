@@ -1,0 +1,20 @@
+{
+  "name": "stellar-escrow-ipfs-backup",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Vue 3 + Tailwind IPFS backup/restore: CAR export/import, Kubo pin manifest, passphrase-encrypted IPNS/ed25519 key backup. Testnet only.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "vue": "^3.5.0" },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "tailwindcss": "^4.0.0",
+    "vite": "^6.0.0"
+  }
+}

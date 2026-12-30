@@ -127,15 +127,14 @@ enable `58e9a1e3870a5db15f6294ba5920c79755ae903eb3bea016ef498315545a0205`, attes
 `e2b2e3089832a2155058c97938375b875cbc49dddc9f772946a6aaa289130054`, approve-pays
 `17a09aa2ed5259b894c95b6e91fe5a1c5fb3cb7eccc36cd4a7e030b2e9035887`; demo oracle
 key, not a carrier key; forged/stale/replay negatives were live-simulation
-rejections, no failed-tx hashes claimed). Local-only with zero on-chain
-proof: x402 facilitator (hosted settlement not proven), carrier adapter
+rejections, no failed-tx hashes claimed). Self-hosted x402 facilitator settled live on testnet 2026-12-29 (tx c29a9899676f5017f03d39a2de443c4e67fb415c5895a89275dcf7524f4ac01a, facilitator-sponsored fee, tamper/replay rejected; hosted facilitator not proven, public endpoint not deployed). Local-only with zero on-chain
+proof: carrier adapter
 (mock, no carrier integration), marketplace checkout (local mock). IPFS
-evidence: CID computed locally; current demo cut
-`bafkreih7om67zxag6m44nt6sfjepcdltbgncklydnqshkko2fdw472jx44` gateway-verified
-retrievable 2026-12-29 via `gateway.pinata.cloud` (HTTP 200, sha256 exact,
-twice), pin location unconfirmed (worker-1 `pin ls` owed) — no pin claim.
+evidence: narrated demo pinned recursive on two Kubo nodes
+2026-12-30 UTC (UnixFS CID `bafybeigzy7zj6bqttz4uzhsd4ymdte2h45cbwdi7wyzjxeey3nvokzmcle`, sha256 exact on both);
+IPNS `k51qzi5uqu5diabexjux27opei80o2lftn614av7voojzh0zwnmcequvjpodrs` + DNSLink resolve to it.
 
-**Tests:** 337 total (139 escrow + 8 smart-account + 12 ZK prover + 94 frontend + 18 IPFS + 19 marketplace + 20 facilitator + 11 carrier + 5 x402-demo + 11 smart-account-live), including
+**Tests:** 522 total (139 escrow + 8 smart-account + 12 ZK prover + 229 Python + 134 Node) including
 negative controls that fail closed: wrong-secret and tampered ZK
 proofs, ZK replay across milestones and escrows, double milestone
 pay, dispute after release, non-arbitrator ruling, split over 100%,
@@ -153,7 +152,7 @@ explorer (`docs/app/`, Vue 3 vendored, no CDN) reads escrow state
 from Soroban RPC contract storage in the browser (read-only; 36 app
 tests against live-captured fixtures). 60-second video in repo
 predates the smart-account-live / attestation-live runs and the
-337-test count (regeneration pending); its on-slide labels are the
+522-test count (regeneration pending); its on-slide labels are the
 older ones.
 
 ## Why Stellar
@@ -167,7 +166,7 @@ delivers or claims; only the named arbitrator rules.
 
 ## Judging map
 
-- **Working product** — builds (soroban-sdk 30.1.0), 337 tests, the on-chain lifecycles above across three contract
+- **Working product** — builds (soroban-sdk 30.1.0), 522 tests, the on-chain lifecycles above across three contract
   versions, runnable demos, judge page with live Horizon
   verification, 60-second current-build video.
 - **Innovation** — milestone partial release plus a real Groth16/BN254
@@ -208,11 +207,13 @@ delivers or claims; only the named arbitrator rules.
 Testnet only; CLI demos, a static judge page and a read-only live
 explorer instead of a hosted transactional web app (no wallet/signing
 in the browser yet); single named arbitrator (no juror court or registry); x402
-hosted facilitator not proven (local proof only); ZK setup
+hosted facilitator not proven (self-hosted facilitator settled live
+on testnet 2026-12-29, tx c29a9899676f5017f03d39a2de443c4e67fb415c5895a89275dcf7524f4ac01a,
+tamper/replay rejected, docs/x402-selfhost-evidence.json; public
+endpoint not deployed yet); ZK setup
 single-party (buyer-run) pending an MPC ceremony; smart account
 (`CCB75GBUWBMR2A374V5BY47QH374CTPAHTXFCLQRTZRY4UMDVIY44HEM`) auth proven live with an
 ephemeral session key (no passkey/WebAuthn/wallet yet); attestation
 proven live with a demo oracle key (no carrier integration);
-marketplace/carrier are local mocks; IPFS pin location unconfirmed. Next: facilitator-backed x402
-settlement, thin web UI, arbitrator registry, MPC setup, then
+marketplace/carrier are local mocks; IPFS demo pinned on two Kubo nodes, IPNS/DNSLink live. Next: public facilitator endpoint (subdomain + TLS), thin web UI, arbitrator registry, MPC setup, then
 security + legal review before any mainnet use.

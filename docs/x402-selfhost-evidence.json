@@ -1,0 +1,47 @@
+{
+  "kind": "x402-selfhost-facilitator-settle",
+  "network": "stellar:testnet",
+  "scheme": "exact",
+  "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "amount": "1000000",
+  "payer": "GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ",
+  "payTo": "GCCQE2QWC7JS5PS22GMNHRUBMBH7PDUB3ZVMB7LXTOZJX3OD3Z2QD3XG",
+  "facilitatorUrl": "http://127.0.0.1:4021",
+  "supported": [
+    {
+      "x402Version": 2,
+      "scheme": "exact",
+      "network": "stellar:testnet",
+      "extra": {
+        "areFeesSponsored": true
+      }
+    }
+  ],
+  "verify": {
+    "isValid": true,
+    "payer": "GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ"
+  },
+  "settle": {
+    "success": true,
+    "transaction": "c29a9899676f5017f03d39a2de443c4e67fb415c5895a89275dcf7524f4ac01a",
+    "network": "stellar:testnet",
+    "payer": "GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ"
+  },
+  "negativeControls": {
+    "tamperedAmountSettle": {
+      "success": false,
+      "network": "stellar:testnet",
+      "transaction": "",
+      "errorReason": "invalid_exact_stellar_payload_wrong_amount",
+      "payer": "GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ"
+    },
+    "replaySettle": {
+      "success": false,
+      "network": "stellar:testnet",
+      "transaction": "",
+      "errorReason": "invalid_exact_stellar_payload_simulation_failed",
+      "payer": "GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ"
+    }
+  },
+  "recordedAt": "2026-12-29T23:46:17.484Z"
+}

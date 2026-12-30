@@ -1,0 +1,1 @@
+import{d as o}from"./base36-CE0_e1kW.js";const r="raw",t=85;function n(e){return o(e)}function c(e){return o(e)}const d=Object.freeze(Object.defineProperty({__proto__:null,code:t,decode:c,encode:n,name:r},Symbol.toStringTag,{value:"Module"}));export{t as c,d as r};

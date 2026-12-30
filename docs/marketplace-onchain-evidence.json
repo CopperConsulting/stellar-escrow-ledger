@@ -1,0 +1,367 @@
+{
+  "generatedAt": "2026-12-29T23:54:33.648Z",
+  "network": "stellar-testnet",
+  "contract": "CBOJUYK3TVM2TRALRX6Z32IARENUMWYCLKTXXIGATYRTJF36PL3GFQZ2",
+  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "priceUnitsPerEscrow": "1000000",
+  "roles": {
+    "buyer": "GASHLB4FJK7NBM7OVHFMXXN23G3MXX5PMN3256KDFD56EKI7KRE4D2ZY",
+    "seller": "GDZX6KWKOO4RPMZ2GCGCLMGEYLUWIQ4X4INGZPKOGK7YO3K2FBIOLH75",
+    "arbitrator": "GCBFAOOB5N2W6ZH53WTIQP5UQJ425K3O55U65PCEUVGZQBK63URGK4AE"
+  },
+  "note": "Ephemeral friendbot test keys generated per run; seeds never printed or written. Demo listing, no real merchant/order/money. Refund escrow was created with seller as tx source and the buyer signing the Soroban authorization entry.",
+  "steps": [
+    {
+      "action": "friendbot:buyer",
+      "role": "buyer",
+      "address": "GASHLB4FJK7NBM7OVHFMXXN23G3MXX5PMN3256KDFD56EKI7KRE4D2ZY",
+      "behaved": true
+    },
+    {
+      "action": "friendbot:seller",
+      "role": "seller",
+      "address": "GDZX6KWKOO4RPMZ2GCGCLMGEYLUWIQ4X4INGZPKOGK7YO3K2FBIOLH75",
+      "behaved": true
+    },
+    {
+      "action": "friendbot:arbitrator",
+      "role": "arbitrator",
+      "address": "GCBFAOOB5N2W6ZH53WTIQP5UQJ425K3O55U65PCEUVGZQBK63URGK4AE",
+      "behaved": true
+    },
+    {
+      "action": "happy:create+fund",
+      "role": "buyer",
+      "hash": "4a5397c0befc5eaf2a0c32270914240a4811b4e20de2a801208ecb813e939fd3",
+      "ledger": 6512934,
+      "fee": 215825,
+      "retval": "9",
+      "behaved": true,
+      "escrowId": 9
+    },
+    {
+      "action": "negative:approve-before-delivery",
+      "role": "buyer",
+      "hash": null,
+      "detail": "simulation rejected: InvalidState",
+      "behaved": true
+    },
+    {
+      "action": "negative:dispute-by-arbitrator",
+      "role": "arbitrator",
+      "hash": null,
+      "detail": "simulation rejected: NotParty",
+      "behaved": true
+    },
+    {
+      "action": "happy:deliver_milestone(0)",
+      "role": "seller",
+      "hash": "0682cdb770b49a01786ed3a65412d0d3fe43c5d18ec818dbfa8c7682652af5bf",
+      "ledger": 6512935,
+      "fee": 19974,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "happy:approve_milestone(0)",
+      "role": "buyer",
+      "hash": "4a4b77818b251d96d2ba1e3dbdcfc2383773f1d1602fa83150cb3382d4fb95f7",
+      "ledger": 6512936,
+      "fee": 13924,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "happy:deliver_milestone(1)",
+      "role": "seller",
+      "hash": "6b868c1d4bac5caebda17c359b0a4561dde72cc2fd925aa5b46dd8db833f450d",
+      "ledger": 6512937,
+      "fee": 19235,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "happy:approve_milestone(1)",
+      "role": "buyer",
+      "hash": "d5e352524fc06c8ca26eec55a7fb078fc7297c928b02b3869baedebd5191b3ef",
+      "ledger": 6512938,
+      "fee": 13943,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "happy:deliver_milestone(2)",
+      "role": "seller",
+      "hash": "8afdf5a438656faa2b743605e8238446d801bcb08828722a60b9733dc3cc87db",
+      "ledger": 6512939,
+      "fee": 19253,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "happy:approve_milestone(2)",
+      "role": "buyer",
+      "hash": "97e01572e15b7507cee52c7239bf19f95b51b95c72707856eb95733ba537f2be",
+      "ledger": 6512940,
+      "fee": 14561,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "dispute:create+fund",
+      "role": "buyer",
+      "hash": "c86cc83b8b45a3a3778fa9a2507c1be19bbc05cd2d0c370d4b722493704ebe3f",
+      "ledger": 6512941,
+      "fee": 215825,
+      "retval": "10",
+      "behaved": true,
+      "escrowId": 10
+    },
+    {
+      "action": "dispute:deliver_milestone(0)",
+      "role": "seller",
+      "hash": "65940e94077337e47af7dc012203ab0199ef102e7f9178b0a0f267c9ae6a1c4d",
+      "ledger": 6512942,
+      "fee": 19974,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "dispute:approve_milestone(0)",
+      "role": "buyer",
+      "hash": "49784899872a4ec354d0eac6a25f2f40cc35c955108fa4f04e112276075db290",
+      "ledger": 6512943,
+      "fee": 13924,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "dispute:deliver_milestone(1)",
+      "role": "seller",
+      "hash": "8a716644c6c5b5300c485e6e2efcdf7c188d13e6e3ca8c0ebfbef9b24c7f7570",
+      "ledger": 6512944,
+      "fee": 19235,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "dispute:dispute(buyer)",
+      "role": "buyer",
+      "hash": "ef65a1e1dace7ef61cca5241b5729ccfc87115fa5d6f7a230e643a3498eca53d",
+      "ledger": 6512945,
+      "fee": 9380,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "dispute:rule(7000bps)",
+      "role": "arbitrator",
+      "hash": "a2e7e8bcd3fdc2b676ccfa2b55e9b2ccab972aab041942658c136f42197b04d8",
+      "ledger": 6512946,
+      "fee": 16912,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "refund:create+fund(seller-source,buyer-auth)",
+      "role": "seller",
+      "hash": "d6f20e46f7c6424aff2ce5f6561772b13eeb0762e930eb11b509747346888069",
+      "ledger": 6512947,
+      "fee": 404052,
+      "retval": "11",
+      "behaved": true,
+      "escrowId": 11
+    },
+    {
+      "action": "refund:refund",
+      "role": "buyer",
+      "hash": "5d67aeb81b7cf0aaa7199fdd6a8e3200bc3e1a9eef679f051e03e98ed85b923f",
+      "ledger": 6512953,
+      "fee": 13623,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "claim:create+fund",
+      "role": "buyer",
+      "hash": "4bd0e9f79286c59a90f61a1a7f54a40fb03a3088f2cafedcc042d7b368a4cd12",
+      "ledger": 6512954,
+      "fee": 215825,
+      "retval": "12",
+      "behaved": true,
+      "escrowId": 12
+    },
+    {
+      "action": "claim:deliver_milestone(0)",
+      "role": "seller",
+      "hash": "47d7584d325939e0ff6c1a9e67dc23721c76c48d4e80da7d58e3348d49a18714",
+      "ledger": 6512955,
+      "fee": 19974,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "claim:claim_milestone(0)",
+      "role": "seller",
+      "hash": "a0b9d2f1d9fa8c3bad1d53698a124554322de3bed06cc42a2e595e37237a0286",
+      "ledger": 6512958,
+      "fee": 13912,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "claim:deliver_milestone(1)",
+      "role": "seller",
+      "hash": "e60c9cb4c0a01d461849f966a4c58dce78d5f3af49f3f6cb5c7e79bca56bc01b",
+      "ledger": 6512959,
+      "fee": 19235,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "claim:approve_milestone(1)",
+      "role": "buyer",
+      "hash": "8df52d68af9b95d67113a3b35dd94b2343cae1c20495b356910b334c5fd429b1",
+      "ledger": 6512960,
+      "fee": 13943,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "claim:deliver_milestone(2)",
+      "role": "seller",
+      "hash": "3b9405d489dd7b7bbe277628ea5ab9ef7eb978d9e8528c91a6dffe90f3b0c381",
+      "ledger": 6512961,
+      "fee": 19193,
+      "retval": null,
+      "behaved": true
+    },
+    {
+      "action": "claim:approve_milestone(2)",
+      "role": "buyer",
+      "hash": "2f27f7213d7dd49ccc3a8b3d0c82389576a15407d68a9b2c788d4b9e05081f9d",
+      "ledger": 6512962,
+      "fee": 14561,
+      "retval": null,
+      "behaved": true
+    }
+  ],
+  "finals": {
+    "happy": {
+      "escrowId": 9,
+      "status": "Released",
+      "amount": "1000000",
+      "releasedAmount": "1000000",
+      "milestones": [
+        {
+          "index": 0,
+          "amount": "300000",
+          "status": "Paid",
+          "deliverableHash": "654b90ad7470b849904074ac78cbd21ee0cb338f5137469832eb7a389b35f40f"
+        },
+        {
+          "index": 1,
+          "amount": "400000",
+          "status": "Paid",
+          "deliverableHash": "5422b5384236ef411916f494567d65088a6ff50c6536c227096d1f6ad877b97a"
+        },
+        {
+          "index": 2,
+          "amount": "300000",
+          "status": "Paid",
+          "deliverableHash": "c9ddd46841d801e8bfb27229acbf181113d0df8e332557153bc0564450ceb028"
+        }
+      ]
+    },
+    "dispute": {
+      "escrowId": 10,
+      "status": "Settled",
+      "amount": "1000000",
+      "releasedAmount": "790000",
+      "milestones": [
+        {
+          "index": 0,
+          "amount": "300000",
+          "status": "Paid",
+          "deliverableHash": "8162cb3fdfa0235b50327fdb09102bd1e0d2d488f2c1dbda2ecba0e88c25169a"
+        },
+        {
+          "index": 1,
+          "amount": "400000",
+          "status": "Delivered",
+          "deliverableHash": "0b7c715376ba4f2c30c9215d0e5dd317ceaccab5f1304305db45ca9bcee9c49f"
+        },
+        {
+          "index": 2,
+          "amount": "300000",
+          "status": "Pending",
+          "deliverableHash": ""
+        }
+      ]
+    },
+    "refund": {
+      "escrowId": 11,
+      "status": "Refunded",
+      "amount": "1000000",
+      "releasedAmount": "0",
+      "milestones": [
+        {
+          "index": 0,
+          "amount": "300000",
+          "status": "Pending",
+          "deliverableHash": ""
+        },
+        {
+          "index": 1,
+          "amount": "400000",
+          "status": "Pending",
+          "deliverableHash": ""
+        },
+        {
+          "index": 2,
+          "amount": "300000",
+          "status": "Pending",
+          "deliverableHash": ""
+        }
+      ]
+    },
+    "claim": {
+      "escrowId": 12,
+      "status": "Released",
+      "amount": "1000000",
+      "releasedAmount": "1000000",
+      "milestones": [
+        {
+          "index": 0,
+          "amount": "300000",
+          "status": "Paid",
+          "deliverableHash": "a9ac271ba9f48d6fb71a860e68024f4ad6ea4a215f7eaa85b764bd691ec98218"
+        },
+        {
+          "index": 1,
+          "amount": "400000",
+          "status": "Paid",
+          "deliverableHash": "60496e910a28c7c72bfad26854ab39a554363e802aef53027174fe0113e17b4b"
+        },
+        {
+          "index": 2,
+          "amount": "300000",
+          "status": "Paid",
+          "deliverableHash": "44f8532e6ad8a3237dd2085038b37d15d04d94467c65ec503929efc1de7f45f9"
+        }
+      ]
+    }
+  },
+  "balances": {
+    "sellerBefore": "10000.0000000",
+    "sellerAfter": "10000.2486209",
+    "buyerBefore": "10000.0000000",
+    "buyerAfter": "9999.6587627"
+  },
+  "summary": {
+    "steps": 27,
+    "submitted": 22,
+    "allSucceeded": true
+  },
+  "problems": []
+}

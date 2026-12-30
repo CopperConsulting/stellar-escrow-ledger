@@ -1,0 +1,1 @@
+function s(t){const[r,n]=t[Symbol.asyncIterator]!=null?[t[Symbol.asyncIterator](),Symbol.asyncIterator]:[t[Symbol.iterator](),Symbol.iterator],e=[];return{peek:()=>r.next(),push:o=>{e.push(o)},next:()=>e.length>0?{done:!1,value:e.shift()}:r.next(),[n](){return this}}}export{s as p};

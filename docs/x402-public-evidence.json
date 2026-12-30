@@ -1,0 +1,46 @@
+{
+  "kind": "x402-selfhost-facilitator-settle",
+  "network": "stellar:testnet",
+  "scheme": "exact",
+  "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "amount": "1000000",
+  "payer": "GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ",
+  "payTo": "GCCQE2QWC7JS5PS22GMNHRUBMBH7PDUB3ZVMB7LXTOZJX3OD3Z2QD3XG",
+  "facilitatorUrl": "https://x402.copperconsulting.xyz",
+  "supported": [
+    {
+      "x402Version": 2,
+      "scheme": "exact",
+      "network": "stellar:testnet",
+      "extra": {
+        "areFeesSponsored": true
+      }
+    }
+  ],
+  "verify": {
+    "isValid": true,
+    "payer": "GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ"
+  },
+  "settle": {
+    "success": true,
+    "transaction": "7cc96bb3f14c2e873cd2aaa57d6dbea80fdcf80707f0f9dcc697f739d7ef378b",
+    "network": "stellar:testnet",
+    "payer": "GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ"
+  },
+  "negativeControls": {
+    "tamperedAmountSettle": {
+      "success": false,
+      "errorReason": "invalid_amount_exceeds_facilitator_cap",
+      "transaction": "",
+      "network": "stellar:testnet"
+    },
+    "replaySettle": {
+      "success": false,
+      "network": "stellar:testnet",
+      "transaction": "",
+      "errorReason": "invalid_exact_stellar_payload_simulation_failed",
+      "payer": "GBWC4UDB3YJIMWED6QTU3OFDVQL7FA2FOWPSHCLWDTOM2BATZEOF2BVZ"
+    }
+  },
+  "recordedAt": "2026-12-29T23:59:53.544Z"
+}

@@ -79,9 +79,14 @@ Fresh implementation; patterns borrowed, protocols **not** integrated:
   returns `402` with x402-shaped requirements; the client pays real
   testnet USDC and the server verifies the payment on Horizon before
   releasing the escrow evidence payload, with replay protection.
-  Local facilitator proof in `demo/x402-facilitator/`; hosted
-  facilitator settlement NOT proven. Productionizing means a hosted
-  facilitator `/verify` + `/settle`.
+  Local facilitator proof in `demo/x402-facilitator/`, plus a
+  self-hosted x402 facilitator (`demo/x402-facilitator/selfhost/`)
+  proven settling exact payments on testnet 2026-12-29 (tx
+  `c29a9899676f5017f03d39a2de443c4e67fb415c5895a89275dcf7524f4ac01a`,
+  facilitator-sponsored fee, tamper/replay rejected;
+  `docs/x402-selfhost-evidence.json`). Hosted (OpenZeppelin)
+  facilitator settlement NOT proven; public facilitator endpoint not
+  deployed yet (owner-gated subdomain + TLS).
 - Smart-account policy contract (`contracts/smart-account`, 8 tests) is deployed to testnet (`CCB75GBUWBMR2A374V5BY47QH374CTPAHTXFCLQRTZRY4UMDVIY44HEM`, bound to escrow `CBOJUYK3TVM2TRALRX6Z32IARENUMWYCLKTXXIGATYRTJF36PL3GFQZ2`) and its `__check_auth` was exercised live 2026-12-29: escrow id 6 funded with the smart account as client (`1d89b393880a52092c7c1175c05d38ee05691400da6a1237ef224d757181c4f2`), session-key approve succeeded (`0cab154cd3be0f1231d921d3178ff2f286d7bc5bdfccf84c80aa558a89690504`), and session scope/exhaustion/expiry rejections failed on-chain as designed (`d8d9415a2ce6e312844a4e4fa9751bc67c149261c716d3a33083466cb8707deb`, `d94f11312e7a828c1e9b5664c47fd17d898d547499e5d1ffe681afbbb4b1a0b1`, `2519a3efeaa7c1f4ddc79c78100e6bf224debb8d6acff521357757c089f0086c`); full 18-step record in `docs/smart-account-live-evidence.json` / `docs/smart-account.md`. Ephemeral session key, no passkey/WebAuthn, no wallet integration claimed.
 
 
@@ -115,21 +120,26 @@ Fresh implementation; patterns borrowed, protocols **not** integrated:
   Horizon re-verification) plus live escrow explorer app (`docs/app/`,
   Vue 3 vendored, no CDN) reading escrow state from Soroban RPC contract
   storage in the browser; read-only, no wallet/signing, testnet only.
+- **Self-hosted x402 facilitator settled live on testnet 2026-12-29**
+  (`demo/x402-facilitator/selfhost/`, exact scheme via `@x402/stellar`):
+  settle `c29a9899676f5017f03d39a2de443c4e67fb415c5895a89275dcf7524f4ac01a`
+  + `312dcdb31d7568e2d73d880c8339427457c0f8be400686918d16fdd2462a9001`,
+  0.10 testnet USDC each, facilitator-sponsored fees, tampered-amount
+  and replay settles rejected; evidence `docs/x402-selfhost-evidence.json`.
+  Hosted (OpenZeppelin) facilitator not proven; no public endpoint
+  deployed yet.
 - **Local-only, zero on-chain proof** (unit/demo tested, not settled
-  on-chain): x402 facilitator (`demo/x402-facilitator/` — local proof
-  only, hosted facilitator settlement not proven), carrier adapter
+  on-chain): carrier adapter
   (`demo/carrier_adapter.py` — mock/sandbox, no carrier API, partnership,
   or credential), and marketplace checkout (`demo/marketplace/` — local
-  mock, no merchant/order/money). IPFS evidence (`demo/ipfs_evidence.py`):
-  CID computation is local; the current demo cut
-  (`bafkreih7om67zxag6m44nt6sfjepcdltbgncklydnqshkko2fdw472jx44`) was
-  gateway-verified retrievable 2026-12-29 via `gateway.pinata.cloud`
-  (HTTP 200, 727,821 bytes, sha256 exact, twice), but pin location is
-  unconfirmed — worker-1 Kubo `pin ls`/re-pin still owed, so no pin claim
-  is made (see `docs/stellar-demo-evidence-manifest.json`,
-  `docs/ipfs-kubo-node.md`); its sha256 is bound on-chain as the
-  attestation `tracking_hash` above.
-- **Tests: 337 total** = 139 escrow + 8 smart-account + 12 ZK prover + 94 frontend + 18 IPFS + 19 marketplace + 20 facilitator + 11 carrier + 5 x402-demo + 11 smart-account-live.
+  mock, no merchant/order/money). IPFS: narrated demo pinned recursive
+  on two self-hosted Kubo nodes 2026-12-30 UTC (chunked UnixFS CID
+  `bafybeigzy7zj6bqttz4uzhsd4ymdte2h45cbwdi7wyzjxeey3nvokzmcle`, `ipfs cat` sha256 exact on both);
+  IPNS `k51qzi5uqu5diabexjux27opei80o2lftn614av7voojzh0zwnmcequvjpodrs`
+  (DNSLink `_dnslink.escrow.copperconsulting.xyz`) resolves to it.
+  Previous bound cut sha256 is bound on-chain as the attestation
+  `tracking_hash` above (manifest: `docs/stellar-demo-evidence-manifest.json`).
+- **Tests: 522 total** = 139 escrow + 8 smart-account + 12 ZK prover + 229 Python + 134 Node.
   Frontend tests are static/behavioral page tests, not chain proof.
 
 ## Judge run steps
@@ -139,10 +149,10 @@ Prerequisites: Rust toolchain; for the testnet demos, the Stellar CLI
 only.
 
 ```bash
-# 1. Tests: 337 total = 139 escrow + 8 smart-account + 12 ZK prover + 94 frontend + 18 IPFS + 19 marketplace + 20 facilitator + 11 carrier + 5 x402-demo + 11 smart-account-live
+# 1. Tests: 522 total = 139 escrow + 8 smart-account + 12 ZK prover + 229 Python + 134 Node
 cargo test
 cargo test --manifest-path tools/zk-prover/Cargo.toml
-python3 scripts/run_python_tests.py  # 142 Python tests, stdlib only (also runs the 36 Node frontend tests)
+python3 scripts/run_python_tests.py  # 229 Python + 134 Node tests
 
 # 2. ZK acceptance-code delivery flow on testnet: deploys a fresh
 #    contract, friendbot-funds identities, prints every tx hash and
@@ -160,11 +170,8 @@ python3 demo/x402_demo.py
 stellar contract build
 ```
 
-Also in repo: `demo.mp4` — 60-second walkthrough (milestones, dispute
-split, challenge window, USDC + x402 gate, hashes on slides). The video
-cut predates the smart-account-live / attestation-live runs and the
-337-test count; its on-slide labels are the older ones and regeneration
-is pending (`python3 scripts/make_demo_video.py`). `docs/index.html` is
+Also in repo: `demo.mp4` — narrated 104.83s 720p walkthrough, frame-audited
+(`docs/VIDEO-AUDIT.md`); on-slide labels predate the 522-test count. `docs/index.html` is
 a static judge page, live at
 https://copperconsulting.github.io/stellar-escrow-ledger/ —
 it re-verifies the proven transactions live from Horizon in the browser, and `docs/app/` is the live Vue escrow explorer
@@ -395,37 +402,37 @@ judge page live on GitHub Pages:
 https://copperconsulting.github.io/stellar-escrow-ledger/ ).
 Single named arbitrator, no juror court or
 arbitrator registry. ZK trusted setup is single-party (buyer-run)
-pending an MPC ceremony. x402 demo is self-settled without a
-hosted facilitator (local facilitator proof only). Smart account
+pending an MPC ceremony. x402 demo gate is self-settled; the self-hosted
+facilitator settled live on testnet (above) but no hosted facilitator
+proof and no public facilitator endpoint yet. Smart account
 `CCB75GBUWBMR2A374V5BY47QH374CTPAHTXFCLQRTZRY4UMDVIY44HEM` auth is proven live on
 testnet with an ephemeral session key (no passkey/WebAuthn, no wallet);
 attestation is proven live with a demo oracle key (no carrier
 integration); carrier adapter and marketplace checkout are local mocks;
-IPFS current cut is gateway-verified retrievable with pin location
-unconfirmed. Screenshots `docs/screenshots/` 01-04 are rendered previews
+IPFS narrated demo is pinned on two Kubo nodes with IPNS/DNSLink resolving to it. Screenshots `docs/screenshots/` 01-04 are rendered previews
 mirroring `docs/index.html`; 05-06 are real Chromium 360px renders of
 the live app.
 
-Roadmap: facilitator-backed x402 settlement, thin web UI, arbitrator
+Roadmap: public facilitator endpoint (subdomain + TLS), thin web UI, arbitrator
 registry, MPC setup ceremony, smart-account wallet, then security +
 legal review before any mainnet use.
 
 ## Layout
 
 - `contracts/escrow/src/lib.rs` — the contract
-- `contracts/escrow/src/test.rs` — 139 unit tests (incl. ZK, attestation + negative controls); 337 tests total
+- `contracts/escrow/src/test.rs` — 139 unit tests (incl. ZK, attestation + negative controls); 522 tests total
 - `tools/zk-prover/` — off-chain Groth16 prover + MiMC-7 circuit (host-only, 12 tests)
 - `scripts/zk_demo.py` — ZK acceptance-code delivery demo on testnet
 - `scripts/demo.sh` — testnet demo (legacy flow)
 - `demo/x402_demo.py` — x402-style payment-gated evidence demo (self-settled)
-- `demo/x402-facilitator/` — local facilitator proof, 20 tests (local-only)
+- `demo/x402-facilitator/` — local facilitator proof, 20 tests; `selfhost/` — self-hosted facilitator proven settling on testnet, 40 node tests
 - `demo/test_carrier_adapter.py` — 11 carrier tests; `demo/test_x402_demo.py` — 5 x402-demo tests (local-only)
 - `demo/carrier_adapter.py` — carrier attestation adapter (mock/sandbox, local-only)
 - `demo/marketplace/` — checkout mock + page, 19 tests (local-only)
 - `demo/ipfs_evidence.py` — IPFS CID evidence, 18 tests in `tests/test_ipfs.py` (local-only)
 - `contracts/smart-account/` — session-policy account, 8 tests (deployed `CCB75GBUWBMR2A374V5BY47QH374CTPAHTXFCLQRTZRY4UMDVIY44HEM`, `__check_auth` exercised live; `scripts/smart_account_live.py`, evidence `docs/smart-account-live-evidence.json`, 11 offline tests in `tests/test_smart_account_live.py`)
 - `docs/delivery-attestation.md` — attestation flow exercised live on testnet (demo oracle); `docs/smart-account.md` — smart account live `__check_auth` proof with hashes
-- `tests/test_frontend.py` — 58 judge-page tests; `tests/frontend/app.test.cjs` — 36 live-app tests (94 frontend total); `tests/test_smart_account_live.py` — 11 smart-account-live tests; `scripts/run_python_tests.py` — runs all 142 Python tests + the Node suite
+- `tests/test_frontend.py` — 58 judge-page tests; `tests/frontend/app.test.cjs` — 36 live-app tests (94 frontend total); `tests/test_smart_account_live.py` — 11 smart-account-live tests; `scripts/run_python_tests.py` — runs all 229 Python + 134 Node tests
 - `docs/index.html` — judge demo page with live Horizon verification
 - `docs/app/` — live escrow explorer (Vue 3 vendored, no CDN): reads escrow state from Soroban RPC contract storage in the browser, explorer links, loading/error/not-found states; read-only, testnet only
 - `docs/screenshots/` — 01-04 rendered previews of the demo page (not browser screenshots); 05-06 real Chromium 360px renders of the live app (see `docs/app/README.md` for capture provenance)

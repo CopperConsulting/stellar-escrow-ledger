@@ -1,0 +1,42 @@
+{
+  "dependencies": {
+    "@chainsafe/libp2p-gossipsub": "^14.0.0",
+    "@chainsafe/libp2p-noise": "^16.0.0",
+    "@chainsafe/libp2p-yamux": "^7.0.0",
+    "@helia/dag-cbor": "^4.0.0",
+    "@helia/ipns": "^8.0.0",
+    "@helia/unixfs": "^5.0.0",
+    "@ipld/car": "^5.0.0",
+    "@libp2p/autonat": "^2.0.0",
+    "@libp2p/bootstrap": "^11.0.0",
+    "@libp2p/circuit-relay-v2": "^3.0.0",
+    "@libp2p/identify": "^3.0.0",
+    "@libp2p/kad-dht": "^15.0.0",
+    "@libp2p/ping": "^2.0.37",
+    "@libp2p/webrtc": "^5.0.0",
+    "@libp2p/websockets": "^9.0.0",
+    "@libp2p/webtransport": "^5.0.0",
+    "@multiformats/multiaddr": "^12.5.1",
+    "blockstore-idb": "^2.0.0",
+    "datastore-idb": "^3.0.0",
+    "helia": "^5.0.0",
+    "libp2p": "^2.0.0",
+    "multiformats": "^13.0.0",
+    "vue": "^3.5.0"
+  },
+  "description": "Helia + js-libp2p browser IPFS for Stellar Escrow Ledger (Vue + Tailwind)",
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^6.0.0"
+  },
+  "name": "stellar-escrow-helia",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "test": "node --test test/*.test.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

@@ -1,0 +1,1 @@
+import{I as a}from"./errors--92_Em5m.js";function t(r){if(isNaN(r)||r<=0)throw new a("random bytes length must be a Number bigger than 0");return crypto.getRandomValues(new Uint8Array(r))}export{t as r};
